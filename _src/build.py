@@ -9,8 +9,8 @@ SITUS = "https://rahmat24434.github.io/bendaharaku/"
 SAWERIA = "https://saweria.co/raditsalju"
 HARI_INI = datetime.date.today().isoformat()
 SAUDARA = [
-    ("https://rahmat24434.github.io/suratku/", "Suratku", "Kuitansi, nota dinas, daftar hadir"),
-    ("https://rahmat24434.github.io/pangkatku/", "Pangkatku", "Angka kredit, KGB, dan pensiun PNS"),
+    ("https://rahmat24434.github.io/suratku/", "Suratku", "Kuitansi, daftar hadir, KAK, dan RAB"),
+    ("https://rahmat24434.github.io/pangkatku/", "Pangkatku", "Angka kredit, SKP, dan latihan uji kompetensi"),
     ("https://rahmat24434.github.io/hitungku/", "Hitungku", "Kalkulator gaji, PPh 21, dan THR"),
     ("https://rahmat24434.github.io/alatku/", "Alatku", "Kompres PDF dan foto, ubah ukuran gambar"),
     ("https://rahmat24434.github.io/siapcpns/", "SiapCPNS", "Latihan soal dan simulasi CAT"),
@@ -271,7 +271,8 @@ def h_perjadin(akar):
 <p>Pegawai golongan III pemerintah kabupaten di Kalimantan Selatan berangkat ke Jakarta selama 3 hari 2 malam, menginap di hotel seharga Rp700.000 per malam, dengan tiket pesawat pergi pulang Rp3.205.000:</p>
 <ul><li>Uang harian DKI Jakarta: 3 x Rp530.000 = Rp1.590.000</li><li>Penginapan: 2 x Rp700.000 = Rp1.400.000 (batas SHSR Rp730.000)</li><li>Tiket: Rp3.205.000</li>
 <li>Taksi di kota asal: 2 x Rp180.000 = Rp360.000; di Jakarta: 2 x Rp256.000 = Rp512.000</li><li>Jumlah: Rp7.067.000</li></ul>
-<p>Tiket, penginapan, dan taksi dibayar sesuai bukti. Bila bukti taksi tidak ada, buat daftar pengeluaran riil.</p></section>
+<p>Tiket, penginapan, dan taksi dibayar sesuai bukti. Bila bukti taksi tidak ada, buat daftar pengeluaran riil.</p>
+<p>Menyusun anggaran kegiatan yang memuat perjalanan dinas? Masukkan hasil hitungan ini ke <a href="https://rahmat24434.github.io/suratku/rencana-anggaran-biaya/" target="_blank" rel="noopener">rencana anggaran biaya (RAB)</a> dan <a href="https://rahmat24434.github.io/suratku/kerangka-acuan-kerja/" target="_blank" rel="noopener">KAK</a> di Suratku.</p></section>
 <section><h2>Pertanyaan umum</h2>{faq([
         ("Bagaimana menghitung jumlah hari?", "Jumlah hari dihitung dari tanggal berangkat sampai tanggal kembali, keduanya ikut dihitung. Perjalanan 11 sampai 13 Januari berarti 3 hari dan 2 malam menginap."),
         ("Apakah uang harian luar kota dan dalam kota bisa dibayar bersamaan?", "Tidak untuk hari yang sama. Pilih jenis perjalanan sesuai surat tugas: luar kota untuk perjalanan yang melewati batas kota, dalam kota untuk perjalanan di dalam kota yang lebih dari 8 jam."),
