@@ -1,6 +1,7 @@
 // Pengendali halaman Bendaharaku.
-import { bacaUang, rupiah, terbilangRupiah } from './angka.js?v=e39c6fe309';
+import { bacaUang, rupiah, terbilangRupiah, tanggal as tglID, rentangTanggal, isoHariIni } from './angka.js?v=e39c6fe309';
 import { JENIS, namaJenis, hitungBelanja, hitungHonor, persen, TARIF_EFEKTIF_PPN, PPN, KAP } from './pajak.js?v=d8827d98e4';
+import { PROV, idxProv, namaProv, TINGKAT, REPRESENTASI, KOLOM_HOTEL, tingkatDari, hitungSemua, lamaPerjalanan, uangHarian, batasHotel, tarifTaksi } from './perjadin.js?v=cb9a0f2193';
 
 const cfg = JSON.parse(document.getElementById('cfg').textContent);
 const $ = (s, r = document) => r.querySelector(s);
@@ -234,5 +235,233 @@ function alatPPN(akar) {
   hitung();
 }
 
-const ALAT = { belanja: alatBelanja, honor: alatHonor, ppn: alatPPN };
+// ---------------------------------------------------------------- perjalanan dinas
+const KEPERLUAN = [['tugas', 'Tugas jabatan (rapat, koordinasi, monitoring)'], ['diklat', 'Mengikuti diklat atau pelatihan tatap muka'], ['fullboard', 'Rapat paket fullboard di luar kantor (instansi pusat)']];
+const INAP = [['hotel', 'Menginap di hotel (sesuai bukti)'], ['tanpa', 'Tidak menginap di hotel (30% lumpsum)'], ['tidak', 'Tidak ada biaya penginapan']];
+function titipSuratku(templat, nilai) {
+  try { localStorage.setItem('suratku:titip:' + templat, JSON.stringify({ nilai, waktu: Date.now(), asal: 'kalkulator perjalanan dinas Bendaharaku' })); } catch (e) { /* abaikan */ }
+}
+function alatPerjadin(akar) {
+  const preset = akar.dataset.prov || '';
+  const bawaan = {
+    acuan: 'daerah', jenis: 'luar', keperluan: 'tugas', asal: 'dki-jakarta', tujuan: preset || 'jawa-timur', mulai: isoHariIni(7), selesai: isoHariIni(9),
+    taksiAsal: true, taksiTujuan: true, lokalRiil: false, lain: '', lainKet: '', ubah: { uh: '', hotel: ['', '', '', ''], taksiAsal: '', taksiTujuan: '' },
+    spj: { nomor: '', tglSpd: '', kota: '', maksud: '', bendNama: '', bendNip: '', pejLabel: '', pejNama: '', pejNip: '' },
+    orang: [{ nama: '', nip: '', jabatan: '', tingkat: 'e4', rep: '', inap: 'hotel', tarifHotel: '', tiket: '' }],
+  };
+  const st = { ...bawaan, ...ambil('perjadin', {}) };
+  st.ubah = { ...bawaan.ubah, ...(st.ubah || {}) }; st.spj = { ...bawaan.spj, ...(st.spj || {}) };
+  if (!Array.isArray(st.orang) || !st.orang.length) st.orang = bawaan.orang;
+  if (preset) { st.tujuan = preset; if (st.asal === preset) st.asal = preset === 'dki-jakarta' ? 'jawa-barat' : 'dki-jakarta'; }
+  const f = (id) => $('#pd-' + id, akar);
+  const daftar = $('.pd-daftar', akar), struk = $('.struk', akar), lembar = $('.lembar-cetak', akar);
+  let terakhir = null;
+
+  function opsiTingkat(acuan, pilih) { return TINGKAT[acuan].map((t) => `<option value="${t.id}"${t.id === pilih ? ' selected' : ''}>${t.nama}</option>`).join(''); }
+  function opsiRep(pilih) { return '<option value="">Tidak ada</option>' + REPRESENTASI.map((r) => `<option value="${r.id}"${r.id === pilih ? ' selected' : ''}>${r.nama}</option>`).join(''); }
+  function renderOrang() {
+    daftar.innerHTML = st.orang.map((r, i) => `<div class="pelaksana" role="listitem" data-i="${i}">
+      <div class="pel-kepala"><b>Pelaksana ${i + 1}</b>${st.orang.length > 1 ? `<button type="button" class="hapus" aria-label="Hapus pelaksana ${i + 1}">×</button>` : ''}</div>
+      <label class="medan">Nama<input data-k="nama" type="text" value="${esc(r.nama)}" placeholder="Nama pelaksana"></label>
+      <label class="medan">NIP (opsional)<input data-k="nip" type="text" inputmode="numeric" value="${esc(r.nip)}"></label>
+      <label class="medan">Jabatan (opsional)<input data-k="jabatan" type="text" value="${esc(r.jabatan)}"></label>
+      <label class="medan">Tingkat<select data-k="tingkat">${opsiTingkat(st.acuan, r.tingkat)}</select></label>
+      <label class="medan" data-rep>Uang representasi<select data-k="rep">${opsiRep(r.rep)}</select></label>
+      <label class="medan" data-inap>Penginapan<select data-k="inap">${INAP.map(([k, n]) => `<option value="${k}"${k === r.inap ? ' selected' : ''}>${n}</option>`).join('')}</select></label>
+      <label class="medan" data-tarif-hotel>Tarif hotel per malam<input data-k="tarifHotel" type="text" inputmode="decimal" value="${esc(r.tarifHotel)}" placeholder="Kosongkan = batas tertinggi"></label>
+      <label class="medan" data-tiket>Tiket pergi pulang<input data-k="tiket" type="text" inputmode="decimal" value="${esc(r.tiket)}" placeholder="Sesuai bukti, misalnya 3.200.000"></label>
+    </div>`).join('');
+    hitung();
+  }
+  function isiAwal() {
+    $(`input[name="pd-acuan"][value="${st.acuan}"]`, akar).checked = true;
+    $(`input[name="pd-jenis"][value="${st.jenis}"]`, akar).checked = true;
+    f('keperluan').value = st.keperluan; f('asal').value = st.asal; f('tujuan').value = st.tujuan; f('mulai').value = st.mulai; f('selesai').value = st.selesai;
+    f('taksi-asal').checked = st.taksiAsal; f('taksi-tujuan').checked = st.taksiTujuan; f('lokal-riil').checked = st.lokalRiil; f('lain').value = st.lain; f('lain-ket').value = st.lainKet;
+    f('ubah-uh').value = st.ubah.uh; f('ubah-taksi-asal').value = st.ubah.taksiAsal; f('ubah-taksi-tujuan').value = st.ubah.taksiTujuan;
+    $$('[data-ubah-hotel]', akar).forEach((el, k) => { el.value = st.ubah.hotel[k] || ''; });
+    for (const k of Object.keys(st.spj)) { const el = $(`[data-spj="${k}"]`, akar); if (el) el.value = st.spj[k]; }
+  }
+  function bacaForm() {
+    const acuanLama = st.acuan;
+    st.acuan = $('input[name="pd-acuan"]:checked', akar).value; st.jenis = $('input[name="pd-jenis"]:checked', akar).value;
+    st.keperluan = f('keperluan').value; st.asal = f('asal').value; st.tujuan = f('tujuan').value; st.mulai = f('mulai').value; st.selesai = f('selesai').value;
+    st.taksiAsal = f('taksi-asal').checked; st.taksiTujuan = f('taksi-tujuan').checked; st.lokalRiil = f('lokal-riil').checked; st.lain = f('lain').value; st.lainKet = f('lain-ket').value.trim();
+    st.ubah = { uh: f('ubah-uh').value, taksiAsal: f('ubah-taksi-asal').value, taksiTujuan: f('ubah-taksi-tujuan').value, hotel: $$('[data-ubah-hotel]', akar).map((el) => el.value) };
+    for (const k of Object.keys(st.spj)) { const el = $(`[data-spj="${k}"]`, akar); if (el) st.spj[k] = el.value; }
+    if (acuanLama !== st.acuan) { st.orang.forEach((r) => { if (!TINGKAT[st.acuan].some((t) => t.id === r.tingkat)) r.tingkat = r.tingkat === 'kd' ? 'pn' : r.tingkat === 'pn' ? 'kd' : r.tingkat === 'pnl' ? 'dprd' : r.tingkat === 'dprd' ? 'pnl' : 'e4'; }); renderOrang(); return false; }
+    return true;
+  }
+  const uang = (v) => { const n = bacaUang(v); return n == null ? null : n; };
+  function masukan() {
+    const L = lamaPerjalanan(st.mulai, st.selesai);
+    return {
+      L, o: { acuan: st.acuan, jenis: st.jenis, keperluan: st.acuan === 'daerah' && st.keperluan === 'fullboard' ? 'tugas' : st.keperluan, asal: idxProv(st.asal), tujuan: idxProv(st.tujuan),
+        hari: L ? L.hari : 0, malam: L ? L.malam : 0, taksiAsal: st.taksiAsal, taksiTujuan: st.taksiTujuan, lokalRiil: st.lokalRiil, lain: uang(st.lain), lainKet: st.lainKet,
+        ubah: { uh: uang(st.ubah.uh), taksiAsal: uang(st.ubah.taksiAsal), taksiTujuan: uang(st.ubah.taksiTujuan), hotel: st.ubah.hotel.map(uang) } },
+      daftar: st.orang.map((r) => ({ ...r, tarifHotel: uang(r.tarifHotel), tiket: uang(r.tiket) })),
+    };
+  }
+  const tempatTeks = () => (st.jenis === 'dalam' ? 'dalam kota (' + namaProv(idxProv(st.asal)) + ')' : 'Provinsi ' + namaProv(idxProv(st.tujuan)));
+  function hitung() {
+    const luar = st.jenis === 'dalam' ? false : true, pusat = st.acuan === 'pusat';
+    $('[data-tujuan]', akar).hidden = !luar;
+    $('[data-transpor-luar]', akar).hidden = !luar;
+    $('[data-lokal]', akar).hidden = !(pusat && luar && st.keperluan === 'tugas');
+    $('option[value="fullboard"]', f('keperluan')).disabled = !pusat;
+    if (!pusat && st.keperluan === 'fullboard') { st.keperluan = 'tugas'; f('keperluan').value = 'tugas'; }
+    $('[data-acuan-bantu]', akar).innerHTML = pusat
+      ? 'Tarif SBM tahun anggaran 2027 dari KMK 296/2026 sebagai batas tertinggi bagi kementerian/lembaga.'
+      : 'Tarif Standar Harga Satuan Regional (Perpres 72/2025) sebagai batas tertinggi. Perkada di daerah Anda bisa lebih rendah; sesuaikan di bagian <i>Ubah tarif</i>.';
+    const { L, o, daftar: dft } = masukan();
+    $('[data-lama]', akar).textContent = L ? `${L.hari} hari${luar && L.malam ? ', ' + L.malam + ' malam' : ''}: ${rentangTanggal(st.mulai, st.selesai)}` : 'Tanggal kembali harus sama dengan atau sesudah tanggal berangkat.';
+    // label kolom hotel pada bagian ubah tarif
+    const iTempat = luar ? o.tujuan : o.asal;
+    $$('[data-label-hotel]', akar).forEach((el, k) => { el.textContent = KOLOM_HOTEL[st.acuan][k] + ' (standar ' + rp(batasHotel(st.acuan, iTempat, k)) + ')'; });
+    f('ubah-uh').placeholder = 'Standar ' + rp(uangHarian(st.acuan, st.jenis, o.keperluan, iTempat));
+    const tA = tarifTaksi(st.acuan, o.asal), tT = tarifTaksi(st.acuan, o.tujuan);
+    f('ubah-taksi-asal').placeholder = tA == null ? 'Tidak tercantum, isi sendiri' : 'Standar ' + rp(tA);
+    f('ubah-taksi-tujuan').placeholder = tT == null ? 'Tidak tercantum, isi sendiri' : 'Standar ' + rp(tT);
+    $$('.pelaksana', daftar).forEach((el) => {
+      const r = st.orang[+el.dataset.i];
+      $('[data-rep]', el).hidden = o.keperluan !== 'tugas';
+      $('[data-inap]', el).hidden = o.keperluan === 'fullboard' || !L || (luar ? L.malam === 0 : false);
+      $('[data-tarif-hotel]', el).hidden = $('[data-inap]', el).hidden || r.inap !== 'hotel';
+      $('[data-tiket]', el).hidden = !luar;
+      const t = tingkatDari(st.acuan, r.tingkat);
+      $('[data-tarif-hotel] input', el).placeholder = 'Batas ' + rp(batasHotel(st.acuan, iTempat, t.hotel)) + '; kosongkan = batas';
+    });
+    simpan('perjadin', st);
+    if (!L) { struk.innerHTML = '<h2>Rincian biaya</h2><p class="kosong">Periksa tanggal berangkat dan kembali.</p>'; terakhir = null; return; }
+    const H = hitungSemua(o, dft);
+    terakhir = { L, o, H };
+    const ket = `${luar ? 'Luar kota ke ' + namaProv(o.tujuan) : 'Dalam kota lebih dari 8 jam'}, ${L.hari} hari${luar && L.malam ? ' ' + L.malam + ' malam' : ''}. Acuan ${pusat ? 'SBM 2027' : 'SHSR'}.`;
+    const blokOrang = H.per.map(({ p, h }, i) => `<div class="pd-orang"><h3>${esc(p.nama || 'Pelaksana ' + (i + 1))}<small>${esc(h.tingkat.nama)}</small></h3>
+      <dl>${h.item.map((x) => `<dt>${esc(x.label)}<span class="rumus-kecil">${esc(x.rumus || x.ket)}${x.cara === 'lumpsum' ? ', lumpsum' : x.cara === 'riil' && x.rumus ? ', sesuai bukti' : ''}</span></dt><dd>${rp(x.nilai)}</dd>`).join('')}
+      <dt class="tebal">Jumlah</dt><dd class="tebal">${rp(h.total)}</dd></dl>
+      <p class="pd-aksi"><button type="button" class="tombol-kecil ke-kuitansi-pd" data-i="${i}">Buat kuitansi</button></p></div>`).join('<div class="garis"></div>');
+    const catatan = [...new Set(H.per.flatMap((x) => x.h.catatan))];
+    struk.innerHTML = `<h2>Rincian biaya perjalanan dinas</h2><p class="jenis">${esc(ket)}</p>${blokOrang}
+      ${H.per.length > 1 ? `<div class="bayar"><span>Jumlah ${H.per.length} pelaksana</span><b>${rp(H.total)}</b></div>` : `<div class="bayar"><span>Jumlah biaya</span><b>${rp(H.total)}</b></div>`}
+      <p class="terbilang">${terbilangRupiah(H.total)}</p>
+      ${catatan.length ? '<ul class="catatan">' + catatan.map((c) => `<li>${esc(c)}</li>`).join('') + '</ul>' : ''}`;
+  }
+  // ---- formulir cetak
+  const ttdBlok = (atas, peran, nama, nipv) => `<div><p>${atas}</p><p>${esc(peran)}</p><div class="ruang"></div><p><b>${esc(nama || '(.......................................)')}</b></p><p>NIP. ${esc(nipv || '...................................')}</p></div>`;
+  const labelPejabat = () => st.spj.pejLabel || (st.acuan === 'pusat' ? 'Pejabat Pembuat Komitmen' : 'Pejabat Pelaksana Teknis Kegiatan');
+  const kotaTgl = () => `${esc(st.spj.kota || '..................')}, ${st.spj.tglSpd ? tglID(st.spj.tglSpd) : '..........................'}`;
+  function cetak(kelas, html) {
+    lembar.innerHTML = html;
+    document.body.classList.add(kelas); window.print(); setTimeout(() => document.body.classList.remove(kelas), 500);
+    tampilDukung();
+  }
+  function cetakRincian() {
+    if (!terakhir) return;
+    const { H } = terakhir;
+    cetak('cetak-perjadin', H.per.map(({ p, h }) => `<section class="lembar">
+      <h1>RINCIAN BIAYA PERJALANAN DINAS</h1>
+      <table class="kepala-lembar"><tr><td>Lampiran SPD Nomor</td><td>: ${esc(st.spj.nomor || '...............................')}</td></tr><tr><td>Tanggal</td><td>: ${st.spj.tglSpd ? tglID(st.spj.tglSpd) : '...............................'}</td></tr></table>
+      <table><thead><tr><th style="width:6%">No</th><th>Perincian biaya</th><th style="width:20%">Jumlah</th><th style="width:30%">Keterangan</th></tr></thead><tbody>
+      ${h.item.map((x, i) => `<tr><td style="text-align:center">${i + 1}</td><td>${esc(x.label)}${x.rumus ? '<br><small>' + esc(x.rumus) + '</small>' : ''}</td><td class="angka">${rp(x.nilai)}</td><td>${esc(x.cara === 'lumpsum' ? 'Lumpsum' : x.ket || 'Sesuai bukti')}</td></tr>`).join('')}
+      </tbody><tfoot><tr><td colspan="2"><b>JUMLAH</b></td><td class="angka"><b>${rp(h.total)}</b></td><td></td></tr></tfoot></table>
+      <p><i>Terbilang: ${terbilangRupiah(h.total)}</i></p>
+      <div class="ttd-bawah"><div><p>&nbsp;</p><p>Telah dibayar sejumlah ${rp(h.total)}</p><p>Bendahara Pengeluaran</p><div class="ruang"></div><p><b>${esc(st.spj.bendNama || '(.......................................)')}</b></p><p>NIP. ${esc(st.spj.bendNip || '...................................')}</p></div>
+      <div><p>${kotaTgl()}</p><p>Telah menerima jumlah uang sebesar ${rp(h.total)}</p><p>Yang menerima</p><div class="ruang"></div><p><b>${esc(p.nama || '(.......................................)')}</b></p><p>NIP. ${esc(p.nip || '...................................')}</p></div></div>
+      <h2>PERHITUNGAN SPD RAMPUNG</h2>
+      <table class="kepala-lembar"><tr><td>Ditetapkan sejumlah</td><td>: ${rp(h.total)}</td></tr><tr><td>Yang telah dibayar semula</td><td>: Rp ..................................</td></tr><tr><td>Sisa kurang/lebih</td><td>: Rp ..................................</td></tr></table>
+      <div class="ttd-bawah satu">${ttdBlok('&nbsp;', labelPejabat(), st.spj.pejNama, st.spj.pejNip)}</div></section>`).join(''));
+  }
+  function cetakRiil() {
+    if (!terakhir) return;
+    const { H, L } = terakhir;
+    cetak('cetak-perjadin', H.per.map(({ p, h }) => {
+      const riil = h.item.filter((x) => x.cara === 'riil' && x.kode !== 'tiket' && x.kode !== 'hotel');
+      return `<section class="lembar"><h1>DAFTAR PENGELUARAN RIIL</h1>
+      <p>Yang bertanda tangan di bawah ini:</p>
+      <table class="kepala-lembar"><tr><td>Nama</td><td>: ${esc(p.nama || '...............................')}</td></tr><tr><td>NIP</td><td>: ${esc(p.nip || '...............................')}</td></tr><tr><td>Jabatan</td><td>: ${esc(p.jabatan || '...............................')}</td></tr></table>
+      <p>berdasarkan Surat Perjalanan Dinas (SPD) Nomor ${esc(st.spj.nomor || '..........................')} tanggal ${st.spj.tglSpd ? tglID(st.spj.tglSpd) : '..........................'}, dengan ini menyatakan dengan sesungguhnya bahwa:</p>
+      <ol><li>Biaya transpor dan/atau penginapan di bawah ini yang tidak dapat diperoleh bukti pengeluarannya meliputi:
+        <table><thead><tr><th style="width:6%">No</th><th>Uraian</th><th style="width:24%">Jumlah</th></tr></thead><tbody>
+        ${riil.length ? riil.map((x, i) => `<tr><td style="text-align:center">${i + 1}</td><td>${esc(x.label)}${x.rumus ? ' (' + esc(x.rumus) + ')' : ''}</td><td class="angka">${rp(x.nilai)}</td></tr>`).join('') : '<tr><td></td><td>Tidak ada</td><td></td></tr>'}
+        </tbody><tfoot><tr><td colspan="2"><b>Jumlah</b></td><td class="angka"><b>${rp(riil.reduce((s, x) => s + x.nilai, 0))}</b></td></tr></tfoot></table></li>
+      <li>Jumlah uang pada angka 1 benar-benar dikeluarkan untuk pelaksanaan perjalanan dinas dimaksud. Apabila di kemudian hari terdapat kelebihan pembayaran, saya bersedia menyetorkan kelebihan tersebut ke kas ${st.acuan === 'pusat' ? 'negara' : 'daerah'}.</li></ol>
+      <p>Demikian pernyataan ini dibuat dengan sebenarnya untuk dipergunakan sebagaimana mestinya.</p>
+      <div class="ttd-bawah">${ttdBlok('Mengetahui/Menyetujui,', labelPejabat(), st.spj.pejNama, st.spj.pejNip)}
+      <div><p>${kotaTgl()}</p><p>Pelaksana SPD</p><div class="ruang"></div><p><b>${esc(p.nama || '(.......................................)')}</b></p><p>NIP. ${esc(p.nip || '...................................')}</p></div></div></section>`;
+    }).join(''));
+  }
+  const rentang = () => rentangTanggal(st.mulai, st.selesai);
+  function keKuitansi(i) {
+    if (!terakhir) return;
+    const { p, h } = terakhir.H.per[i];
+    const maksud = st.spj.maksud.trim();
+    titipSuratku('kuitansi', {
+      dari: 'Bendahara Pengeluaran', jumlah: String(h.total), penerima: p.nama || '', penerima_jabatan: p.jabatan || '', nomor: '',
+      untuk: `Biaya perjalanan dinas ${st.jenis === 'dalam' ? 'dalam kota' : 'ke ' + tempatTeks()}${maksud ? ' dalam rangka ' + maksud : ''} tanggal ${rentang()}${st.spj.nomor ? ', sesuai SPD Nomor ' + st.spj.nomor : ''}`,
+    });
+    window.open(SURATKU + 'kuitansi/', '_blank', 'noopener');
+  }
+  const pegawaiSuratku = () => st.orang.map((r) => ({ nama: r.nama || '', nip: r.nip || '', pangkat: '', jabatan: r.jabatan || '' }));
+  function keSuratTugas() {
+    const maksud = st.spj.maksud.trim();
+    titipSuratku('surat-tugas', {
+      pegawai: pegawaiSuratku(),
+      untuk: `Melaksanakan perjalanan dinas ${st.jenis === 'dalam' ? 'dalam kota' : 'ke ' + tempatTeks()}${maksud ? ' dalam rangka ' + maksud : ''} pada tanggal ${rentang()}.\nMelaporkan hasil pelaksanaan tugas kepada pimpinan.\nMelaksanakan tugas ini dengan penuh tanggung jawab.`,
+    });
+    window.open(SURATKU + 'surat-tugas/', '_blank', 'noopener');
+  }
+  function keLaporan() {
+    const maksud = st.spj.maksud.trim();
+    titipSuratku('laporan-perjalanan-dinas', {
+      pelaksana: pegawaiSuratku(), mulai: st.mulai, selesai: st.selesai, tempat: st.jenis === 'dalam' ? '' : namaProv(idxProv(st.tujuan)),
+      tentang: `Hasil perjalanan dinas${maksud ? ' ' + maksud : ''}${st.jenis === 'dalam' ? '' : ' di Provinsi ' + namaProv(idxProv(st.tujuan))}`,
+    });
+    window.open(SURATKU + 'laporan-perjalanan-dinas/', '_blank', 'noopener');
+  }
+  function salinRincian(tombol) {
+    if (!terakhir) return;
+    const { H, L } = terakhir;
+    const t = [`Biaya perjalanan dinas ${st.jenis === 'dalam' ? 'dalam kota' : 'ke ' + tempatTeks()}, ${L.hari} hari (${rentang()})`];
+    H.per.forEach(({ p, h }, i) => {
+      t.push('', (p.nama || 'Pelaksana ' + (i + 1)) + ' (' + h.tingkat.nama + ')');
+      h.item.forEach((x) => t.push(`- ${x.label}${x.rumus ? ' (' + x.rumus + ')' : ''}: ${rp(x.nilai)}`));
+      t.push('Jumlah: ' + rp(h.total));
+    });
+    if (H.per.length > 1) t.push('', 'Jumlah seluruhnya: ' + rp(H.total));
+    salin(t.join('\n'), tombol, 'Salin rincian');
+    tampilDukung();
+  }
+
+  isiAwal();
+  akar.addEventListener('input', (e) => {
+    const el = e.target.closest('.pelaksana');
+    if (el && e.target.dataset.k) { st.orang[+el.dataset.i][e.target.dataset.k] = e.target.value; hitung(); return; }
+    if (bacaForm()) hitung();
+  });
+  akar.addEventListener('change', (e) => {
+    const el = e.target.closest('.pelaksana');
+    if (el && e.target.dataset.k) {
+      const r = st.orang[+el.dataset.i], k = e.target.dataset.k;
+      r[k] = e.target.value;
+      if (k === 'tingkat') { r.rep = tingkatDari(st.acuan, r.tingkat).rep; $('[data-k="rep"]', el).value = r.rep; }
+      hitung(); return;
+    }
+    if (bacaForm()) hitung();
+  });
+  akar.addEventListener('click', (e) => {
+    const b = e.target.closest('button'); if (!b) return;
+    if (b.classList.contains('hapus') && b.closest('.pelaksana')) { st.orang.splice(+b.closest('.pelaksana').dataset.i, 1); renderOrang(); }
+    else if (b.classList.contains('tambah-pelaksana')) { const a = st.orang[st.orang.length - 1]; st.orang.push({ nama: '', nip: '', jabatan: '', tingkat: a.tingkat, rep: a.rep, inap: a.inap, tarifHotel: a.tarifHotel, tiket: a.tiket }); renderOrang(); }
+    else if (b.classList.contains('ke-kuitansi-pd')) keKuitansi(+b.dataset.i);
+    else if (b.classList.contains('cetak-rincian')) cetakRincian();
+    else if (b.classList.contains('cetak-riil')) cetakRiil();
+    else if (b.classList.contains('salin-pd')) salinRincian(b);
+    else if (b.classList.contains('ke-surat-tugas')) keSuratTugas();
+    else if (b.classList.contains('ke-laporan')) keLaporan();
+    else if (b.classList.contains('reset-tarif')) { st.ubah = { ...bawaan.ubah, hotel: ['', '', '', ''] }; isiAwal(); hitung(); }
+  });
+  renderOrang();
+}
+
+const ALAT = { belanja: alatBelanja, honor: alatHonor, ppn: alatPPN, perjadin: alatPerjadin };
 $$('[data-alat]').forEach((a) => { const f = ALAT[a.dataset.alat]; if (f) f(a); });

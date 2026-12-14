@@ -156,6 +156,35 @@ thead .angka { font-family: var(--badan); font-weight: 700; }
 .kaki a { color: #E6F0EB; }
 .kaki p { font-size: .92rem; }
 
+/* perjalanan dinas */
+.dua-medan { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px 16px; }
+.medan-grup { display: grid; gap: 8px; }
+.lama { font-weight: 500; color: var(--hijau-tua); }
+.pd-daftar { display: grid; gap: 10px; }
+.pelaksana { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px 12px; padding: 12px 14px 14px; border: 1.5px solid var(--garis); border-left: 5px solid var(--hijau); border-radius: 10px; }
+.pelaksana .medan { font-weight: 700; font-size: .9rem; }
+.pelaksana input, .pelaksana select { min-height: 42px; padding: 7px 9px; font-weight: 400; }
+.pel-kepala { grid-column: 1 / -1; display: flex; justify-content: space-between; align-items: center; margin: -2px 0 -4px; }
+.pel-kepala b { font-family: var(--judul); color: var(--hijau-tua); }
+.lipat { border: 1.5px solid var(--garis); border-radius: 10px; padding: 0 14px; }
+.lipat > summary { cursor: pointer; font-weight: 700; padding: 12px 0; color: var(--hijau); }
+.lipat[open] { padding-bottom: 14px; }
+.lipat[open] > summary { margin-bottom: 4px; }
+.lipat .dua-medan + .dua-medan { margin-top: 14px; }
+.lipat .tombol-teks { margin-top: 8px; padding-left: 0; }
+.struk h3 { font-size: 1rem; margin: 14px 0 8px; display: grid; gap: 2px; }
+.struk h3 small { font: 400 .82rem var(--badan); color: var(--redup); letter-spacing: 0; }
+.pd-orang:first-of-type h3 { margin-top: 4px; }
+.pd-aksi { margin: 8px 0 0; text-align: right; }
+.tombol-kecil { font: 700 .86rem var(--badan); border: 1.5px solid var(--hijau); background: #fff; color: var(--hijau); border-radius: 6px; padding: 5px 10px; cursor: pointer; }
+.tombol-kecil:hover { background: var(--hijau-muda); }
+.struk .pd-orang dt { white-space: normal; }
+.daftar-prov { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 6px 16px; }
+.daftar-prov a { display: block; padding: 4px 0; }
+tr.sub td { background: var(--hijau-muda); font-weight: 700; }
+td small { color: var(--redup); }
+.tabel-lebar th, .tabel-lebar td { font-size: .9rem; }
+
 @media (max-width: 880px) {
   .alat { grid-template-columns: minmax(0, 1fr); padding-top: 28px; }
   .struk-wadah { position: static; }
@@ -176,6 +205,19 @@ thead .angka { font-family: var(--badan); font-weight: 700; }
   body.cetak-honor main > *:not(.alat) { display: none !important; }
   body.cetak-honor .alat > *:not(.lembar-cetak) { display: none !important; }
   body.cetak-honor .lembar-cetak { display: block !important; }
+  body.cetak-perjadin main > *:not(.alat) { display: none !important; }
+  body.cetak-perjadin .alat > *:not(.lembar-cetak) { display: none !important; }
+  body.cetak-perjadin .lembar-cetak { display: block !important; }
+  .lembar-cetak .lembar { break-after: page; }
+  .lembar-cetak .lembar:last-child { break-after: auto; }
+  .lembar-cetak h2 { font-size: 11.5pt; text-align: center; margin: 18px 0 6px; letter-spacing: 0; }
+  .lembar-cetak table.kepala-lembar { width: auto; margin: 0 0 10px; }
+  .lembar-cetak table.kepala-lembar td { border: 0; padding: 1px 10px 1px 0; }
+  .lembar-cetak ol { padding-left: 18px; }
+  .lembar-cetak ol table { margin: 6px 0 4px; }
+  .lembar-cetak .ttd-bawah.satu { grid-template-columns: 1fr 1fr; }
+  .lembar-cetak .ttd-bawah.satu > div { grid-column: 2; }
+  .lembar-cetak small { font-size: 8.5pt; color: #333; }
   .alat, .rekap { padding: 0; display: block; max-width: none; }
   .tabel-wadah { overflow: visible; }
   body.cetak-rekap .rekap { page: lanskap; }

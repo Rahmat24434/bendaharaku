@@ -2,7 +2,7 @@
   "name": "Bendaharaku: kalkulator pajak bendahara",
   "short_name": "Bendaharaku",
   "lang": "id",
-  "description": "Hitung PPN, PPh 22, PPh 23, PPh 21 honorarium, dan PPh final belanja instansi pemerintah.",
+  "description": "Hitung PPN, PPh 22, PPh 23, PPh 21 honorarium, PPh final, dan biaya perjalanan dinas instansi pemerintah.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

@@ -1,7 +1,7 @@
 // Service worker Bendaharaku: dibuat oleh _src/build.py dari _src/sw.template.js
-const VERSI = '82becd06ad';
+const VERSI = 'e1ceb1d9d1';
 const CACHE = 'bendaharaku-' + VERSI;
-const INTI = ["./", "assets/css/style.css?v=84a1764fc9", "assets/img/favicon.svg", "manifest.webmanifest", "assets/js/angka.js?v=e39c6fe309", "assets/js/pajak.js?v=d8827d98e4", "assets/js/app.js?v=76f02f77b9", "assets/fonts/red-hat-display-latin-700-normal.woff2", "assets/fonts/red-hat-display-latin-800-normal.woff2", "assets/fonts/red-hat-mono-latin-500-normal.woff2", "assets/fonts/red-hat-text-latin-400-normal.woff2", "assets/fonts/red-hat-text-latin-500-normal.woff2", "assets/fonts/red-hat-text-latin-700-normal.woff2"];
+const INTI = ["./", "assets/css/style.css?v=658bebcebb", "assets/img/favicon.svg", "manifest.webmanifest", "assets/js/angka.js?v=e39c6fe309", "assets/js/pajak.js?v=d8827d98e4", "assets/js/perjadin-data.js?v=9b62a23dfa", "assets/js/perjadin.js?v=cb9a0f2193", "assets/js/app.js?v=86b36fa88a", "assets/fonts/red-hat-display-latin-700-normal.woff2", "assets/fonts/red-hat-display-latin-800-normal.woff2", "assets/fonts/red-hat-mono-latin-500-normal.woff2", "assets/fonts/red-hat-text-latin-400-normal.woff2", "assets/fonts/red-hat-text-latin-500-normal.woff2", "assets/fonts/red-hat-text-latin-700-normal.woff2"];
 const lingkup = new URL(self.registration.scope);
 
 self.addEventListener('install', (e) => {

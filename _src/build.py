@@ -32,6 +32,13 @@ SUMBER = {
     "makmin": ("DJP: mengklasifikasikan belanja makan minum bendahara pemerintah", "https://www.pajak.go.id/id/artikel/mengklasifikasikan-belanja-makan-minum-bendahara-pemerintah"),
     "pp20": ("DJP: PP 20/2026, PPh final 0,5% bagi UMKM", "https://www.pajak.go.id/id/node/119950"),
     "ringkas": ("KKP: ringkasan kewajiban perpajakan instansi pemerintah 2025", "https://ukpbj.kkp.go.id/media/uploads/material/ringkasan-kewajiban-perpajakan-instansi-pemerintah-2025.pdf"),
+    "pmk54": ("PMK 54/2026 tentang Standar Biaya Masukan", "https://jdih.kemenkeu.go.id/dok/pmk-54-tahun-2026"),
+    "kmk296": ("KMK 296/2026 tentang Rincian Besaran Standar Biaya Masukan TA 2027", "https://perencanaan.uin-malang.ac.id/wp-content/uploads/2026/09/KMK-296-Tahun-2026-tentang-Rincian-Besaran-Biaya-Masukan-TA-2027.pdf"),
+    "shsr": ("Perpres 72/2025 tentang Standar Harga Satuan Regional", "https://peraturan.bpk.go.id/Details/321610/perpres-no-72-tahun-2025"),
+    "shsrlamp": ("Lampiran I dan II Perpres 72/2025 (DJPK Kemenkeu)", "https://djpk.kemenkeu.go.id/?p=65565"),
+    "pmk113": ("PMK 113/PMK.05/2012 tentang perjalanan dinas dalam negeri", "https://jdih.kemenkeu.go.id/dok/113-pmk-05-2012"),
+    "djpperdin": ("DJP: PPh 21 honorarium PNS final, tidak termasuk biaya perjalanan dinas", "https://www.pajak.go.id/en/node/118189"),
+    "pmk119": ("PMK 119/2023 tentang perubahan PMK 113/PMK.05/2012", "https://jdih.kemenkeu.go.id/download/e515828e-dc32-4470-aa11-249fac18b91a/2023pmkeuangan119.pdf"),
 }
 
 
@@ -51,7 +58,14 @@ def sidik(b):
     return hashlib.sha1(b if isinstance(b, bytes) else b.encode()).hexdigest()[:10]
 
 
-URUT = ["angka", "pajak", "app"]
+# tarif perjalanan dinas: _src/data/perjadin.json adalah sumber tunggal; modul JS dibangkitkan darinya
+PJ = json.loads(open(os.path.join(AKAR, "_src/data/perjadin.json"), encoding="utf-8").read())
+tulis("assets/js/perjadin-data.js",
+      "// Tarif perjalanan dinas dalam negeri. Dibangkitkan dari _src/data/perjadin.json oleh _src/build.py; jangan disunting langsung.\n"
+      "// Uang harian: KMK 296/2026 Lampiran I angka 25.1 (sama dengan Tabel 1.2 Perpres 72/2025).\n"
+      "// Penginapan: pusat KMK 296/2026 angka 27; daerah Perpres 72/2025 Tabel 1.4. Taksi: pusat KMK 296/2026 Lampiran II angka 5; daerah Perpres 72/2025 Tabel 2.3.\n"
+      "export const DATA = " + json.dumps(PJ, ensure_ascii=False, separators=(",", ":")) + ";\n")
+URUT = ["angka", "pajak", "perjadin-data", "perjadin", "app"]
 V = {}
 for n in URUT:
     p = f"assets/js/{n}.js"
@@ -63,7 +77,7 @@ VERSI = sidik(json.dumps(V, sort_keys=True))
 
 LOGO = ('<svg viewBox="0 0 36 36" aria-hidden="true"><path d="M7 4h22v26l-3.7-2.4-3.6 2.4-3.7-2.4-3.6 2.4-3.7-2.4L7 30z" fill="#fff" stroke="#1D5948" stroke-width="2.2" stroke-linejoin="round"/>'
         '<path d="M11.5 11h13M11.5 16h13" stroke="#1D5948" stroke-width="2"/><path d="M11.5 21.5h8" stroke="#B4382B" stroke-width="2.4"/></svg>')
-NAV = [("", "Pajak belanja"), ("honorarium/", "Honorarium"), ("pajak-makan-minum/", "Makan minum"), ("tarif-pajak-bendahara/", "Tarif")]
+NAV = [("", "Pajak belanja"), ("honorarium/", "Honorarium"), ("perjalanan-dinas/", "Perjalanan dinas"), ("pajak-makan-minum/", "Makan minum"), ("tarif-pajak-bendahara/", "Tarif")]
 JENIS = [("barang", "Pembelian barang"), ("jasa", "Jasa"), ("sewa-alat", "Sewa kendaraan atau alat"), ("sewa-bangunan", "Sewa tanah atau bangunan"),
          ("makan-resto", "Makan minum dari rumah makan"), ("katering", "Jasa katering"), ("konstruksi", "Jasa konstruksi")]
 KONSTRUKSI = [("kecil", "Pekerjaan konstruksi, SBU kualifikasi kecil atau SKK perseorangan", "1,75%"), ("menengah", "Pekerjaan konstruksi, SBU kualifikasi menengah, besar, atau spesialis", "2,65%"),
@@ -122,6 +136,233 @@ def kalkulator(h1, lede, jenis="barang"):
 </section>"""
 
 
+# ---------------------------------------------------------------- perjalanan dinas
+PROV = PJ["prov"]
+NPROV = len(PROV)
+KOLOM_HOTEL = {"daerah": ["Kepala daerah, pimpinan DPRD, eselon I", "Anggota DPRD, eselon II", "Eselon III, golongan IV", "Eselon IV, golongan III, II, I"],
+               "pusat": ["Pejabat negara, wakil menteri, eselon I", "Pejabat negara lainnya, eselon II", "Eselon III, golongan IV", "Eselon IV, golongan III, II, I"]}
+
+
+def rp(n):
+    if n is None:
+        return "Tidak tercantum"
+    return "Rp" + f"{int(round(n)):,}".replace(",", ".")
+
+
+def opsi_prov(pilih=""):
+    return "".join(f'<option value="{sl}"{" selected" if sl == pilih else ""}>{nm}</option>' for sl, nm in PROV)
+
+
+def alat_perjadin(h1, lede, preset=""):
+    keperluan = "".join(f'<option value="{k}">{n}</option>' for k, n in [("tugas", "Tugas jabatan (rapat, koordinasi, monitoring)"), ("diklat", "Mengikuti diklat atau pelatihan tatap muka"), ("fullboard", "Rapat paket fullboard di luar kantor (khusus instansi pusat)")])
+    ubah_hotel = "".join(f'<label class="medan"><span data-label-hotel>Batas penginapan kolom {k + 1}</span><input data-ubah-hotel type="text" inputmode="decimal"></label>' for k in range(4))
+    return f"""
+<section class="alat alat-perjadin" data-alat="perjadin" data-prov="{preset}" aria-labelledby="judul">
+  <div class="alat-kepala"><h1 id="judul">{h1}</h1><p class="lede">{lede}</p></div>
+  <form class="isian" autocomplete="off" onsubmit="return false">
+    <fieldset class="medan"><legend>Acuan tarif</legend>
+      <div class="segmen"><label><input type="radio" name="pd-acuan" value="daerah" checked><span>Pemerintah daerah</span></label><label><input type="radio" name="pd-acuan" value="pusat"><span>Kementerian/lembaga</span></label></div>
+      <p class="bantu" data-acuan-bantu></p></fieldset>
+    <fieldset class="medan"><legend>Jenis perjalanan</legend>
+      <div class="segmen"><label><input type="radio" name="pd-jenis" value="luar" checked><span>Luar kota</span></label><label><input type="radio" name="pd-jenis" value="dalam"><span>Dalam kota lebih dari 8 jam</span></label></div></fieldset>
+    <div class="medan"><label for="pd-keperluan">Keperluan</label><select id="pd-keperluan">{keperluan}</select></div>
+    <div class="dua-medan">
+      <div class="medan"><label for="pd-asal">Provinsi tempat kedudukan</label><select id="pd-asal">{opsi_prov("dki-jakarta")}</select></div>
+      <div class="medan" data-tujuan><label for="pd-tujuan">Provinsi tujuan</label><select id="pd-tujuan">{opsi_prov(preset or "jawa-timur")}</select></div>
+    </div>
+    <div class="dua-medan">
+      <div class="medan"><label for="pd-mulai">Tanggal berangkat</label><input id="pd-mulai" type="date"></div>
+      <div class="medan"><label for="pd-selesai">Tanggal kembali</label><input id="pd-selesai" type="date"></div>
+    </div>
+    <p class="bantu lama" data-lama></p>
+    <fieldset class="medan"><legend>Pelaksana</legend><div class="pd-daftar" role="list"></div>
+      <div><button type="button" class="tombol tambah-pelaksana">Tambah pelaksana</button></div></fieldset>
+    <fieldset class="medan"><legend>Transpor</legend>
+      <div class="medan-grup" data-transpor-luar>
+        <label class="centang"><input type="checkbox" id="pd-taksi-asal" checked> Taksi di kota asal, ke dan dari bandara, terminal, stasiun, atau pelabuhan (2 kali)</label>
+        <label class="centang"><input type="checkbox" id="pd-taksi-tujuan" checked> Taksi di kota tujuan (2 kali)</label>
+      </div>
+      <label class="centang" data-lokal><input type="checkbox" id="pd-lokal-riil"> Transpor lokal dibayar sesuai bukti karena ada lebih dari satu lokasi tujuan di kabupaten/kota yang sama (uang harian menjadi 60%)</label>
+      <div class="dua-medan">
+        <div class="medan"><label for="pd-lain">Transpor lain per orang (opsional)</label><input id="pd-lain" type="text" inputmode="decimal" placeholder="Contoh: 150.000"></div>
+        <div class="medan"><label for="pd-lain-ket">Keterangan</label><input id="pd-lain-ket" type="text" placeholder="Contoh: travel Banjarbaru ke Tanjung"></div>
+      </div>
+    </fieldset>
+    <details class="lipat"><summary>Ubah tarif sesuai Perkada atau ketentuan instansi</summary>
+      <p class="bantu">Kosongkan untuk memakai tarif standar. Angka yang Anda isi berlaku untuk semua pelaksana.</p>
+      <div class="dua-medan">
+        <div class="medan"><label for="pd-ubah-uh">Uang harian per hari</label><input id="pd-ubah-uh" type="text" inputmode="decimal"></div>
+        <div class="medan"><label for="pd-ubah-taksi-asal">Taksi kota asal, sekali jalan</label><input id="pd-ubah-taksi-asal" type="text" inputmode="decimal"></div>
+        <div class="medan"><label for="pd-ubah-taksi-tujuan">Taksi kota tujuan, sekali jalan</label><input id="pd-ubah-taksi-tujuan" type="text" inputmode="decimal"></div>
+      </div>
+      <div class="dua-medan">{ubah_hotel}</div>
+      <button type="button" class="tombol tombol-teks reset-tarif">Kembalikan ke tarif standar</button>
+    </details>
+    <details class="lipat"><summary>Data untuk formulir SPJ (opsional)</summary>
+      <div class="dua-medan">
+        <div class="medan"><label for="pd-nomor">Nomor SPD</label><input id="pd-nomor" data-spj="nomor" type="text"></div>
+        <div class="medan"><label for="pd-tgl-spd">Tanggal SPD</label><input id="pd-tgl-spd" data-spj="tglSpd" type="date"></div>
+        <div class="medan"><label for="pd-kota">Kota tempat pembayaran</label><input id="pd-kota" data-spj="kota" type="text" placeholder="Contoh: Tanjung"></div>
+        <div class="medan"><label for="pd-maksud">Maksud perjalanan</label><input id="pd-maksud" data-spj="maksud" type="text" placeholder="Contoh: mengikuti rapat koordinasi keamanan informasi"></div>
+        <div class="medan"><label for="pd-bend-nama">Nama bendahara pengeluaran</label><input id="pd-bend-nama" data-spj="bendNama" type="text"></div>
+        <div class="medan"><label for="pd-bend-nip">NIP bendahara</label><input id="pd-bend-nip" data-spj="bendNip" type="text" inputmode="numeric"></div>
+        <div class="medan"><label for="pd-pej-label">Jabatan yang mengesahkan</label><input id="pd-pej-label" data-spj="pejLabel" type="text" placeholder="Pejabat Pembuat Komitmen atau PPTK"></div>
+        <div class="medan"><label for="pd-pej-nama">Nama pejabat</label><input id="pd-pej-nama" data-spj="pejNama" type="text"></div>
+        <div class="medan"><label for="pd-pej-nip">NIP pejabat</label><input id="pd-pej-nip" data-spj="pejNip" type="text" inputmode="numeric"></div>
+      </div>
+    </details>
+  </form>
+  <div class="struk-wadah">
+    <div class="struk-baki"><div class="struk-bayang"><div class="struk" aria-live="polite"></div></div></div>
+    <div class="tombol-baris"><button type="button" class="tombol tombol-utama cetak-rincian">Cetak rincian biaya</button><button type="button" class="tombol cetak-riil">Cetak daftar pengeluaran riil</button><button type="button" class="tombol salin-pd">Salin rincian</button></div>
+    <div class="tombol-baris"><button type="button" class="tombol ke-surat-tugas">Buat surat tugas</button><button type="button" class="tombol ke-laporan">Buat laporan perjalanan</button></div>
+  </div>
+  <div class="lembar-cetak" aria-hidden="true"></div>
+</section>"""
+
+
+ATURAN_PERJADIN = """<ul>
+<li><b>Uang harian</b> dan <b>uang representasi</b> dibayar <i>lumpsum</i> per hari sesuai jumlah hari dalam surat perjalanan dinas, termasuk hari berangkat dan hari kembali.</li>
+<li><b>Penginapan</b> dibayar sesuai bukti (<i>at cost</i>) paling banyak sebesar batas tertinggi untuk jumlah malam menginap. Bila pelaksana tidak menginap di hotel atau tempat penginapan lain, diberikan biaya penginapan <i>lumpsum</i> sebesar 30% dari tarif penginapan di kota tujuan.</li>
+<li><b>Tiket</b>, <b>taksi</b>, dan transpor lain dibayar sesuai bukti. Tarif taksi dalam tabel adalah satuan biaya per sekali jalan dari atau ke bandara, terminal, stasiun, atau pelabuhan.</li>
+<li><b>Uang representasi</b> hanya untuk pejabat negara atau pejabat daerah, pejabat eselon I, dan pejabat eselon II yang melakukan perjalanan dinas jabatan sesuai tugas yang melekat pada jabatannya.</li>
+<li><b>Uang harian diklat</b> untuk pegawai yang ditugaskan mengikuti pendidikan dan pelatihan tatap muka di luar kota atau di dalam kota lebih dari 8 jam.</li>
+<li>Bagi instansi pusat, bila transpor lokal dibayar sesuai bukti karena ada lebih dari satu lokasi tujuan di kabupaten/kota yang sama, uang harian yang diberikan 60% dari satuan biayanya. Rapat paket <i>fullboard</i> di luar kantor memakai uang harian kegiatan rapat Rp130.000 per orang per hari.</li>
+<li>Bagi pemerintah daerah, perjalanan dinas dalam kota sampai 8 jam hanya diberi uang transpor yang besarnya ditetapkan kepala daerah. Tarif SHSR adalah batas tertinggi; peraturan kepala daerah boleh menetapkan angka yang lebih rendah.</li>
+</ul>"""
+
+
+def contoh_prov(i):
+    """Contoh hitungan 3 hari 2 malam golongan III ke provinsi i, tanpa tiket dan taksi."""
+    uh = PJ["uh"][i][0]
+    d, p = PJ["hotel"]["daerah"][i][3], PJ["hotel"]["pusat"][i][3]
+    return uh, d, p, 3 * uh + 2 * d, 3 * uh + 2 * p
+
+
+def tabel_prov(i):
+    nm = PROV[i][1]
+    uh = PJ["uh"][i]
+    hd, hp = PJ["hotel"]["daerah"][i], PJ["hotel"]["pusat"][i]
+    td, tp = PJ["taksi"]["daerah"][i], PJ["taksi"]["pusat"][i]
+    baris_hotel = "".join(f'<tr><td>{KOLOM_HOTEL["daerah"][k]}<br><small>Pusat: {KOLOM_HOTEL["pusat"][k]}</small></td><td class="angka">{rp(hd[k])}</td><td class="angka">{rp(hp[k])}</td></tr>' for k in range(4))
+    return f"""<div class="tabel-wadah"><table><caption class="sr">Tarif perjalanan dinas {nm}</caption><thead><tr><th>Komponen (per orang)</th><th class="angka">Pemerintah daerah (SHSR)</th><th class="angka">Kementerian/lembaga (SBM 2027)</th></tr></thead><tbody>
+<tr><td>Uang harian luar kota, per hari</td><td class="angka">{rp(uh[0])}</td><td class="angka">{rp(uh[0])}</td></tr>
+<tr><td>Uang harian dalam kota lebih dari 8 jam, per hari</td><td class="angka">{rp(uh[1])}</td><td class="angka">{rp(uh[1])}</td></tr>
+<tr><td>Uang harian diklat, per hari</td><td class="angka">{rp(uh[2])}</td><td class="angka">{rp(uh[2])}</td></tr>
+<tr class="sub"><td colspan="3">Batas penginapan per malam</td></tr>
+{baris_hotel}
+<tr><td>Taksi ke atau dari bandara/terminal, sekali jalan</td><td class="angka">{rp(td)}</td><td class="angka">{rp(tp)}</td></tr>
+</tbody></table></div>"""
+
+
+def daftar_prov(akar, kecuali=None):
+    return '<ul class="daftar-prov">' + "".join(f'<li><a href="{akar}perjalanan-dinas/{sl}/">{nm}</a></li>' for j, (sl, nm) in enumerate(PROV) if j != kecuali) + "</ul>"
+
+
+def h_perjadin(akar):
+    alat = alat_perjadin("Kalkulator biaya perjalanan dinas 2027", "Hitung uang harian, penginapan, representasi, dan taksi untuk perjalanan dinas dalam negeri, lalu cetak rincian biaya dan daftar pengeluaran riil untuk SPJ.")
+    isi = f"""
+{DUKUNG}
+<section><h2>Aturan yang dipakai</h2>
+<p>Kalkulator ini memakai dua acuan. Pemerintah daerah memakai Standar Harga Satuan Regional dalam Perpres 72/2025, yang menggantikan Perpres 33/2020. Kementerian dan lembaga memakai Standar Biaya Masukan tahun anggaran 2027: mulai tahun ini besarannya tidak lagi tercantum dalam PMK, tetapi dalam KMK 296/2026 yang melaksanakan PMK 54/2026.</p>
+{ATURAN_PERJADIN}
+<p>Tarif per provinsi bisa dilihat di <a href="{akar}uang-harian-perjalanan-dinas/">tabel uang harian</a>, <a href="{akar}biaya-penginapan-perjalanan-dinas/">tabel biaya penginapan</a>, dan <a href="{akar}taksi-perjalanan-dinas/">tabel taksi</a>.</p></section>
+<section><h2>Contoh perhitungan</h2>
+<p>Pegawai golongan III pemerintah kabupaten di Kalimantan Selatan berangkat ke Jakarta selama 3 hari 2 malam, menginap di hotel seharga Rp700.000 per malam, dengan tiket pesawat pergi pulang Rp3.205.000:</p>
+<ul><li>Uang harian DKI Jakarta: 3 x Rp530.000 = Rp1.590.000</li><li>Penginapan: 2 x Rp700.000 = Rp1.400.000 (batas SHSR Rp730.000)</li><li>Tiket: Rp3.205.000</li>
+<li>Taksi di kota asal: 2 x Rp180.000 = Rp360.000; di Jakarta: 2 x Rp256.000 = Rp512.000</li><li>Jumlah: Rp7.067.000</li></ul>
+<p>Tiket, penginapan, dan taksi dibayar sesuai bukti. Bila bukti taksi tidak ada, buat daftar pengeluaran riil.</p></section>
+<section><h2>Pertanyaan umum</h2>{faq([
+        ("Bagaimana menghitung jumlah hari?", "Jumlah hari dihitung dari tanggal berangkat sampai tanggal kembali, keduanya ikut dihitung. Perjalanan 11 sampai 13 Januari berarti 3 hari dan 2 malam menginap."),
+        ("Apakah uang harian luar kota dan dalam kota bisa dibayar bersamaan?", "Tidak untuk hari yang sama. Pilih jenis perjalanan sesuai surat tugas: luar kota untuk perjalanan yang melewati batas kota, dalam kota untuk perjalanan di dalam kota yang lebih dari 8 jam."),
+        ("Saya pegawai pemerintah daerah, kenapa tarif di Perbup saya berbeda?", "SHSR dalam Perpres 72/2025 adalah batas tertinggi. Kepala daerah menetapkan standar harga satuan sendiri yang tidak boleh melebihinya, jadi angkanya bisa lebih rendah. Isi angka Perkada Anda di bagian Ubah tarif."),
+        ("Bagaimana dengan PPPK atau pegawai non-ASN?", "Tingkat biaya perjalanan dinas mereka mengikuti penyetaraan yang ditetapkan instansi. Pilih tingkat yang setara di kolom Tingkat."),
+        ("Apakah biaya perjalanan dinas dipotong pajak?", "Ketentuan PPh 21 atas honorarium dan imbalan lain yang dibebankan pada APBN atau APBD menyebutkan bahwa pemotongan finalnya tidak termasuk biaya perjalanan dinas. Karena itu bendahara tidak memotong PPh 21 dari uang harian dan penggantian biaya perjalanan dinas ASN.")])}
+{sumber("shsr", "shsrlamp", "pmk54", "kmk296", "pmk113", "pmk119", "djpperdin")}</section>
+<section><h2>Biaya perjalanan dinas per provinsi</h2>{daftar_prov(akar)}</section>"""
+    return {"slug": "perjalanan-dinas/", "judul": "Kalkulator Biaya Perjalanan Dinas 2027: Uang Harian, Penginapan, Taksi | Bendaharaku",
+            "desk": "Hitung biaya perjalanan dinas dalam negeri 2027 menurut SHSR Perpres 72/2025 untuk pemda dan SBM 2027 (KMK 296/2026) untuk kementerian/lembaga, lalu cetak rincian biaya dan daftar pengeluaran riil.",
+            "jenis": "alat", "alat": alat, "isi": isi}
+
+
+def h_uang_harian(akar):
+    baris = "".join(f'<tr><td><a href="{akar}perjalanan-dinas/{sl}/">{nm}</a></td><td class="angka">{rp(PJ["uh"][i][0])}</td><td class="angka">{rp(PJ["uh"][i][1])}</td><td class="angka">{rp(PJ["uh"][i][2])}</td></tr>' for i, (sl, nm) in enumerate(PROV))
+    isi = f"""
+<section><h2>Uang harian per provinsi</h2>
+<p>Satuan orang per hari. Angka untuk pemerintah daerah (Perpres 72/2025 Tabel 1.2) dan untuk kementerian/lembaga tahun anggaran 2027 (KMK 296/2026 Lampiran I angka 25.1) sama.</p>
+<div class="tabel-wadah"><table><thead><tr><th>Provinsi</th><th class="angka">Luar kota</th><th class="angka">Dalam kota lebih dari 8 jam</th><th class="angka">Diklat</th></tr></thead><tbody>{baris}</tbody></table></div></section>
+<section><h2>Uang representasi</h2>
+<div class="tabel-wadah"><table><thead><tr><th>Pejabat</th><th class="angka">Luar kota</th><th class="angka">Dalam kota lebih dari 8 jam</th></tr></thead><tbody>
+<tr><td>Pejabat negara, pejabat daerah, wakil menteri</td><td class="angka">Rp250.000</td><td class="angka">Rp125.000</td></tr>
+<tr><td>Pejabat eselon I</td><td class="angka">Rp200.000</td><td class="angka">Rp100.000</td></tr>
+<tr><td>Pejabat eselon II</td><td class="angka">Rp150.000</td><td class="angka">Rp75.000</td></tr></tbody></table></div>
+<p>Hitung totalnya bersama penginapan dan taksi di <a href="{akar}perjalanan-dinas/">kalkulator perjalanan dinas</a>.</p></section>
+<section><h2>Ketentuan</h2>{ATURAN_PERJADIN}{sumber("shsr", "shsrlamp", "kmk296", "pmk54", "pmk113")}</section>"""
+    return {"slug": "uang-harian-perjalanan-dinas/", "judul": "Uang Harian Perjalanan Dinas 2027 per Provinsi (SBM dan SHSR) | Bendaharaku",
+            "desk": "Tabel uang harian perjalanan dinas dalam negeri 2027 untuk 38 provinsi: luar kota, dalam kota lebih dari 8 jam, dan diklat, beserta uang representasi pejabat.",
+            "jenis": "artikel", "alat": kepala_artikel("Uang harian perjalanan dinas 2027", "Satuan biaya uang harian untuk 38 provinsi, berlaku bagi pemerintah daerah dan kementerian/lembaga."), "isi": isi}
+
+
+def h_penginapan(akar):
+    def tabel(acuan):
+        kep = "".join(f'<th class="angka">{k}</th>' for k in KOLOM_HOTEL[acuan])
+        baris = "".join(f'<tr><td><a href="{akar}perjalanan-dinas/{sl}/">{nm}</a></td>' + "".join(f'<td class="angka">{rp(v)}</td>' for v in PJ["hotel"][acuan][i]) + "</tr>" for i, (sl, nm) in enumerate(PROV))
+        return f'<div class="tabel-wadah"><table class="tabel-lebar"><thead><tr><th>Provinsi</th>{kep}</tr></thead><tbody>{baris}</tbody></table></div>'
+    isi = f"""
+<section><h2>Pemerintah daerah: SHSR Perpres 72/2025</h2>
+<p>Satuan orang per malam, sebagai batas tertinggi dalam perencanaan dan pelaksanaan APBD (Lampiran I Tabel 1.4).</p>{tabel("daerah")}</section>
+<section><h2>Kementerian/lembaga: SBM tahun anggaran 2027</h2>
+<p>Satuan orang per malam, sebagai batas tertinggi (KMK 296/2026 Lampiran I angka 27).</p>{tabel("pusat")}</section>
+<section><h2>Ketentuan</h2>
+<ul><li>Penginapan dibayar sesuai bukti (<i>at cost</i>) paling banyak sebesar batas di atas.</li>
+<li>Bila tidak menginap di hotel atau tempat penginapan lain, diberikan biaya penginapan <i>lumpsum</i> 30% dari tarif penginapan di kota tujuan sesuai tingkat pelaksana. Contoh: pegawai golongan III pemda ke Kalimantan Selatan selama 2 malam tanpa hotel mendapat 2 x 30% x Rp697.000 = Rp418.200.</li>
+<li>Jumlah malam biasanya jumlah hari perjalanan dikurangi satu.</li></ul>
+<p>Hitung di <a href="{akar}perjalanan-dinas/">kalkulator perjalanan dinas</a>.</p>{sumber("shsr", "shsrlamp", "kmk296", "pmk113", "pmk119")}</section>"""
+    return {"slug": "biaya-penginapan-perjalanan-dinas/", "judul": "Biaya Penginapan Perjalanan Dinas 2027 per Provinsi dan Golongan | Bendaharaku",
+            "desk": "Batas biaya penginapan perjalanan dinas 2027 untuk 38 provinsi menurut SHSR Perpres 72/2025 (pemda) dan SBM 2027 KMK 296/2026 (pusat), per eselon dan golongan, serta aturan 30% tanpa hotel.",
+            "jenis": "artikel", "alat": kepala_artikel("Biaya penginapan perjalanan dinas 2027", "Batas tarif hotel per malam menurut tingkat pelaksana, untuk pemerintah daerah dan kementerian/lembaga."), "isi": isi}
+
+
+def h_taksi(akar):
+    baris = "".join(f'<tr><td><a href="{akar}perjalanan-dinas/{sl}/">{nm}</a></td><td class="angka">{rp(PJ["taksi"]["daerah"][i])}</td><td class="angka">{rp(PJ["taksi"]["pusat"][i])}</td></tr>' for i, (sl, nm) in enumerate(PROV))
+    isi = f"""
+<section><h2>Taksi perjalanan dinas per provinsi</h2>
+<p>Satuan orang per kali, untuk perjalanan dari atau ke bandara, terminal bus, stasiun, atau pelabuhan.</p>
+<div class="tabel-wadah"><table><thead><tr><th>Provinsi</th><th class="angka">Pemerintah daerah (SHSR)</th><th class="angka">Kementerian/lembaga (SBM 2027)</th></tr></thead><tbody>{baris}</tbody></table></div>
+<p>KMK 296/2026 belum mencantumkan tarif untuk Papua Barat Daya, Papua Tengah, Papua Selatan, dan Papua Pegunungan; gunakan biaya riil sesuai bukti.</p></section>
+<section><h2>Ketentuan</h2>
+<ul><li>Biaya taksi dibayar sesuai bukti. Bagi pemerintah daerah, tarif ini termasuk Lampiran II Perpres 72/2025 yang bersifat estimasi, sehingga boleh dilampaui bila didukung bukti pengeluaran riil. Bagi kementerian/lembaga, tarif ini termasuk SBM yang dapat dilampaui.</li>
+<li>Satu perjalanan dengan pesawat biasanya memakai empat kali taksi: dari kantor ke bandara asal, dari bandara tujuan ke tempat tujuan, lalu sebaliknya saat pulang. Dua kali memakai tarif provinsi asal dan dua kali tarif provinsi tujuan.</li>
+<li>Bila bukti tidak dapat diperoleh, pengeluaran dicantumkan dalam daftar pengeluaran riil.</li></ul>
+<p>Hitung di <a href="{akar}perjalanan-dinas/">kalkulator perjalanan dinas</a>.</p>{sumber("shsr", "shsrlamp", "kmk296", "pmk54")}</section>"""
+    return {"slug": "taksi-perjalanan-dinas/", "judul": "Biaya Taksi Perjalanan Dinas 2027 per Provinsi | Bendaharaku",
+            "desk": "Satuan biaya taksi perjalanan dinas dari dan ke bandara, terminal, stasiun, atau pelabuhan untuk 38 provinsi menurut SHSR Perpres 72/2025 dan SBM 2027.",
+            "jenis": "artikel", "alat": kepala_artikel("Biaya taksi perjalanan dinas 2027", "Tarif taksi sekali jalan per provinsi untuk pemerintah daerah dan kementerian/lembaga."), "isi": isi}
+
+
+def buat_h_prov(i):
+    sl, nm = PROV[i]
+
+    def h(akar):
+        uh, d, p, td, tp = contoh_prov(i)
+        alat = alat_perjadin(f"Biaya perjalanan dinas ke {nm} 2027", f"Tarif uang harian, penginapan, dan taksi tujuan {nm} untuk pemerintah daerah dan kementerian/lembaga, langsung dengan kalkulatornya.", sl)
+        isi = f"""
+{DUKUNG}
+<section><h2>Tarif perjalanan dinas {nm}</h2>{tabel_prov(i)}
+<p>Tarif pemerintah daerah dari Perpres 72/2025 tentang Standar Harga Satuan Regional; tarif kementerian/lembaga dari KMK 296/2026 untuk tahun anggaran 2027. Untuk pemerintah daerah, angka ini batas tertinggi dan peraturan kepala daerah bisa menetapkan lebih rendah.</p></section>
+<section><h2>Contoh: 3 hari 2 malam ke {nm}</h2>
+<p>Pegawai golongan III yang menginap di hotel seharga batas tertinggi, belum termasuk tiket dan taksi:</p>
+<ul><li>Uang harian: 3 x {rp(uh)} = {rp(3 * uh)}</li>
+<li>Penginapan pemerintah daerah: 2 x {rp(d)} = {rp(2 * d)}, jumlah {rp(td)}</li>
+<li>Penginapan kementerian/lembaga: 2 x {rp(p)} = {rp(2 * p)}, jumlah {rp(tp)}</li></ul></section>
+<section><h2>Ketentuan singkat</h2>{ATURAN_PERJADIN}{sumber("shsr", "shsrlamp", "kmk296", "pmk113")}</section>
+<section><h2>Provinsi lain</h2>{daftar_prov(akar, i)}</section>"""
+        return {"slug": f"perjalanan-dinas/{sl}/", "judul": f"Biaya Perjalanan Dinas ke {nm} 2027: Uang Harian dan Hotel | Bendaharaku",
+                "desk": f"Uang harian perjalanan dinas {nm} 2027 {rp(uh)} per hari (luar kota), batas hotel per golongan untuk pemda dan pusat, tarif taksi, dan kalkulator biayanya.",
+                "jenis": "alat", "alat": alat, "isi": isi}
+    return h
+
+
 # ---------------------------------------------------------------- halaman
 def h_beranda(akar):
     alat = kalkulator("Hitung pajak belanja bendahara", "Pilih jenis belanja, isi nilainya, dan tandai status penyedia. Kami hitung PPN dan PPh yang dipungut, jumlah yang disetor, dan yang dibayarkan ke penyedia.")
@@ -139,6 +380,8 @@ def h_beranda(akar):
 <tr><td>Jasa konstruksi</td><td>PPh 4(2) final 1,75% sampai 6%</td><td>Ya</td></tr>
 </tbody></table></div>
 <p>Penyedia tanpa NPWP dikenai tarif PPh 22 dan PPh 23 100% lebih tinggi, serta PPh 21 20% lebih tinggi. Penyedia yang menyerahkan surat keterangan PPh final UMKM dipotong 0,5% sebagai pengganti PPh 22, 23, atau 21. Rincian lengkap ada di <a href="{akar}tarif-pajak-bendahara/">daftar tarif pajak bendahara</a>.</p></section>
+<section><h2>Biaya perjalanan dinas</h2>
+<p>Menyiapkan SPJ perjalanan dinas? <a href="{akar}perjalanan-dinas/">Kalkulator perjalanan dinas</a> menghitung uang harian, penginapan, representasi, dan taksi menurut SHSR untuk pemerintah daerah dan SBM 2027 untuk kementerian/lembaga, lalu mencetak rincian biaya dan daftar pengeluaran riil.</p></section>
 <section><h2>Contoh perhitungan</h2>
 <p>Belanja barang Rp10.000.000 (belum termasuk PPN) dari CV yang PKP dan ber-NPWP:</p>
 <ul><li>PPN: 12% x 11/12 x Rp10.000.000 = Rp1.100.000</li><li>Tagihan: Rp11.100.000</li><li>PPh 22: 1,5% x Rp10.000.000 = Rp150.000</li>
@@ -283,7 +526,7 @@ def h_tarif(akar):
 
 
 def h_tentang(akar):
-    isi = f"""<section><p>Bendaharaku membantu bendahara pengeluaran, PPTK, dan penyedia menghitung PPN dan PPh atas belanja instansi pemerintah serta PPh 21 honorarium, lalu menyusun rekapnya untuk SPJ.</p>
+    isi = f"""<section><p>Bendaharaku membantu bendahara pengeluaran, PPTK, dan penyedia menghitung PPN dan PPh atas belanja instansi pemerintah, PPh 21 honorarium, dan biaya perjalanan dinas, lalu menyusun rekap dan formulirnya untuk SPJ.</p>
 <p>Tarif mengikuti peraturan yang dicantumkan di setiap halaman dan diperbarui bila aturan berubah. Hasilnya alat bantu hitung; perlakuan pajak transaksi tertentu bisa berbeda, jadi tetap ikuti ketentuan dan arahan kantor pajak setempat.</p>
 <p>Bendaharaku bukan situs resmi Direktorat Jenderal Pajak atau instansi pemerintah mana pun. Gratis dan tanpa iklan. Bila bermanfaat, Anda bisa <a href="{SAWERIA}" target="_blank" rel="noopener">mendukung lewat Saweria</a>. Huruf Red Hat dipakai dengan lisensi SIL Open Font License.</p></section>"""
     return {"slug": "tentang/", "judul": "Tentang Bendaharaku", "desk": "Bendaharaku adalah kalkulator pajak bendahara instansi pemerintah yang gratis.",
@@ -300,12 +543,13 @@ def h_privasi(akar):
             "jenis": "artikel", "alat": kepala_artikel("Privasi", "Ringkas: data Anda tetap di perangkat Anda."), "isi": isi}
 
 
-HALAMAN = [h_beranda, h_honor, h_makmin, h_konstruksi, h_ppn, h_tarif, h_tentang, h_privasi]
+HALAMAN = [h_beranda, h_honor, h_perjadin, h_uang_harian, h_penginapan, h_taksi, h_makmin, h_konstruksi, h_ppn, h_tarif, h_tentang, h_privasi] + [buat_h_prov(i) for i in range(NPROV)]
 
 
 def kaki(akar):
     alat = "".join(f'<li><a href="{akar}{s}">{n}</a></li>' for s, n in [("", "Kalkulator pajak belanja"), ("honorarium/", "PPh 21 honorarium"), ("pajak-makan-minum/", "Pajak makan minum"),
-                                                                        ("pajak-jasa-konstruksi/", "Pajak jasa konstruksi"), ("ppn-bendahara/", "Hitung PPN 12% DPP 11/12"), ("tarif-pajak-bendahara/", "Daftar tarif pajak bendahara")])
+                                                                        ("pajak-jasa-konstruksi/", "Pajak jasa konstruksi"), ("ppn-bendahara/", "Hitung PPN 12% DPP 11/12"), ("tarif-pajak-bendahara/", "Daftar tarif pajak bendahara"),
+                                                                        ("perjalanan-dinas/", "Biaya perjalanan dinas"), ("uang-harian-perjalanan-dinas/", "Uang harian perjalanan dinas"), ("biaya-penginapan-perjalanan-dinas/", "Penginapan perjalanan dinas"), ("taksi-perjalanan-dinas/", "Taksi perjalanan dinas")])
     info = "".join(f'<li><a href="{akar}{s}">{n}</a></li>' for s, n in [("tentang/", "Tentang"), ("privasi/", "Privasi")])
     sdr = "".join(f'<li><a href="{u}" target="_blank" rel="noopener">{n}: {d[0].lower() + d[1:]}</a></li>' for u, n, d in SAUDARA)
     return f"""
@@ -398,7 +642,7 @@ def bangun():
     tulis("robots.txt", f"User-agent: *\nAllow: /\n\nSitemap: {SITUS}sitemap.xml\n")
     tulis("manifest.webmanifest", json.dumps({
         "name": "Bendaharaku: kalkulator pajak bendahara", "short_name": "Bendaharaku", "lang": "id",
-        "description": "Hitung PPN, PPh 22, PPh 23, PPh 21 honorarium, dan PPh final belanja instansi pemerintah.", "start_url": "./", "scope": "./", "display": "standalone",
+        "description": "Hitung PPN, PPh 22, PPh 23, PPh 21 honorarium, PPh final, dan biaya perjalanan dinas instansi pemerintah.", "start_url": "./", "scope": "./", "display": "standalone",
         "background_color": "#FFFFFF", "theme_color": "#1D5948",
         "icons": [{"src": "assets/img/ikon-192.png", "sizes": "192x192", "type": "image/png"}, {"src": "assets/img/ikon-512.png", "sizes": "512x512", "type": "image/png"},
                   {"src": "assets/img/ikon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}]}, ensure_ascii=False, indent=2))
