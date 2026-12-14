@@ -178,7 +178,8 @@ def h_honor(akar):
 <tr><td>Bukan pegawai: narasumber, tenaga ahli, moderator non-ASN</td><td>Tarif Pasal 17 x 50% bruto</td></tr>
 <tr><td>Peserta kegiatan non-ASN</td><td>Tarif Pasal 17 x bruto</td></tr>
 </tbody></table></div>
-<p>Tarif Pasal 17 berlapis: 5% sampai Rp60 juta, 15% sampai Rp250 juta, 25% sampai Rp500 juta, 30% sampai Rp5 miliar, dan 35% di atasnya. Untuk honor Rp1.000.000 kepada narasumber non-ASN, PPh 21-nya 5% x Rp500.000 = Rp25.000. Penerima tanpa NPWP dikenai tarif 20% lebih tinggi; NIK yang sudah terdaftar berfungsi sebagai NPWP.</p></section>
+<p>Tarif Pasal 17 berlapis: 5% sampai Rp60 juta, 15% sampai Rp250 juta, 25% sampai Rp500 juta, 30% sampai Rp5 miliar, dan 35% di atasnya. Untuk honor Rp1.000.000 kepada narasumber non-ASN, PPh 21-nya 5% x Rp500.000 = Rp25.000. Penerima tanpa NPWP dikenai tarif 20% lebih tinggi; NIK yang sudah terdaftar berfungsi sebagai NPWP.</p>
+<p>Untuk SPJ honorarium, <a href="https://rahmat24434.github.io/suratku/daftar-hadir/" target="_blank" rel="noopener">daftar hadir</a> sebagai bukti kehadiran dan <a href="https://rahmat24434.github.io/suratku/kuitansi/" target="_blank" rel="noopener">kuitansi</a> bisa dibuat di Suratku.</p></section>
 <section><h2>Pertanyaan umum</h2>{faq([
         ("Apakah honor PNS golongan II perlu bukti potong?", "Tarifnya 0%, sehingga tidak ada pajak yang disetor. Tetap catat dalam daftar penerimaan sebagai dokumen SPJ."),
         ("Bagaimana honor untuk PPPK?", "PP 80/2010 hanya mengatur PPh 21 final untuk PNS, TNI/Polri, pejabat negara, dan pensiunannya. Honor PPPK dipotong PPh 21 tidak final: digabung dengan gaji bulan yang sama lalu dihitung dengan tarif efektif bulanan. Koordinasikan dengan bendahara gaji."),
