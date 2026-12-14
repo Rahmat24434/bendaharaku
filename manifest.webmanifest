@@ -1,0 +1,29 @@
+{
+  "name": "Bendaharaku: kalkulator pajak bendahara",
+  "short_name": "Bendaharaku",
+  "lang": "id",
+  "description": "Hitung PPN, PPh 22, PPh 23, PPh 21 honorarium, dan PPh final belanja instansi pemerintah.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#FFFFFF",
+  "theme_color": "#1D5948",
+  "icons": [
+    {
+      "src": "assets/img/ikon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "assets/img/ikon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    },
+    {
+      "src": "assets/img/ikon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
