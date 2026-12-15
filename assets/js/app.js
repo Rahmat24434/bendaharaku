@@ -465,3 +465,6 @@ function alatPerjadin(akar) {
 
 const ALAT = { belanja: alatBelanja, honor: alatHonor, ppn: alatPPN, perjadin: alatPerjadin };
 $$('[data-alat]').forEach((a) => { const f = ALAT[a.dataset.alat]; if (f) f(a); });
+
+// Statistik kunjungan anonim (GoatCounter, tanpa cookie, tanpa isian). Kodenya: /alatku/assets/stat.js
+;(function () { try { if (location.hostname === 'rahmat24434.github.io' && !window.__rStatMuat) { window.__rStatMuat = 1; var s = document.createElement('script'); s.src = '/alatku/assets/stat.js?v=1'; s.async = true; (document.head || document.documentElement).appendChild(s); } } catch (e) { /* abaikan */ } })();
