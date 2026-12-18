@@ -2,6 +2,7 @@
 import { bacaUang, rupiah, terbilangRupiah, tanggal as tglID, rentangTanggal, isoHariIni } from './angka.js?v=e39c6fe309';
 import { JENIS, namaJenis, hitungBelanja, hitungHonor, persen, TARIF_EFEKTIF_PPN, PPN, KAP } from './pajak.js?v=d8827d98e4';
 import { PROV, idxProv, namaProv, TINGKAT, REPRESENTASI, KOLOM_HOTEL, tingkatDari, hitungSemua, lamaPerjalanan, uangHarian, batasHotel, tarifTaksi } from './perjadin.js?v=cb9a0f2193';
+import { alatHPS, alatMetode } from './pengadaan.js?v=6cbf440535';
 
 const cfg = JSON.parse(document.getElementById('cfg').textContent);
 const $ = (s, r = document) => r.querySelector(s);
@@ -463,7 +464,7 @@ function alatPerjadin(akar) {
   renderOrang();
 }
 
-const ALAT = { belanja: alatBelanja, honor: alatHonor, ppn: alatPPN, perjadin: alatPerjadin };
+const ALAT = { belanja: alatBelanja, honor: alatHonor, ppn: alatPPN, perjadin: alatPerjadin, hps: alatHPS, metode: alatMetode };
 $$('[data-alat]').forEach((a) => { const f = ALAT[a.dataset.alat]; if (f) f(a); });
 
 // Statistik kunjungan anonim (GoatCounter, tanpa cookie, tanpa isian). Kodenya: /alatku/assets/stat.js

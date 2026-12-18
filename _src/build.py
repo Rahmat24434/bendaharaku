@@ -39,6 +39,11 @@ SUMBER = {
     "pmk113": ("PMK 113/PMK.05/2012 tentang perjalanan dinas dalam negeri", "https://jdih.kemenkeu.go.id/dok/113-pmk-05-2012"),
     "djpperdin": ("DJP: PPh 21 honorarium PNS final, tidak termasuk biaya perjalanan dinas", "https://www.pajak.go.id/en/node/118189"),
     "pmk119": ("PMK 119/2023 tentang perubahan PMK 113/PMK.05/2012", "https://jdih.kemenkeu.go.id/download/e515828e-dc32-4470-aa11-249fac18b91a/2023pmkeuangan119.pdf"),
+    "perpres46": ("Perpres 46/2025 tentang Perubahan Kedua atas Perpres 16/2018 tentang Pengadaan Barang/Jasa Pemerintah", "https://peraturan.bpk.go.id/Details/318647/perpres-no-46-tahun-2025"),
+    "perpres46teks": ("Salinan teks Perpres 46/2025", "https://bkd.jabarprov.go.id/ppid/storage/files/shares/Peraturan/PERPRES_NO_46_2025.pdf"),
+    "perpres16": ("Perpres 16/2018 tentang Pengadaan Barang/Jasa Pemerintah", "https://jdih.esdm.go.id/storage/document/Peraturan%20Presiden%20Nomor%2016%20Tahun%202018.pdf"),
+    "djpbpl": ("DJPb: perbandingan pengadaan langsung dalam Perpres 12/2021 dan Perpres 46/2025", "https://djpb.kemenkeu.go.id/kppn/gunungsitoli/id/data-publikasi/artikel/2982-perbandingan-pengadaan-langsung-dalam-perpres-12-tahun-2021-dan-perpres-46-tahun-2025-perubahan-batas-nilai,-definisi,-dan-penguatan-digitalisasi.html"),
+    "pupr8": ("Permen PUPR 8/2023 tentang Pedoman Penyusunan Perkiraan Biaya Pekerjaan Konstruksi", "https://peraturan.go.id/files/permen-pupr-no-8-tahun-2023.pdf"),
 }
 
 
@@ -65,7 +70,7 @@ tulis("assets/js/perjadin-data.js",
       "// Uang harian: KMK 296/2026 Lampiran I angka 25.1 (sama dengan Tabel 1.2 Perpres 72/2025).\n"
       "// Penginapan: pusat KMK 296/2026 angka 27; daerah Perpres 72/2025 Tabel 1.4. Taksi: pusat KMK 296/2026 Lampiran II angka 5; daerah Perpres 72/2025 Tabel 2.3.\n"
       "export const DATA = " + json.dumps(PJ, ensure_ascii=False, separators=(",", ":")) + ";\n")
-URUT = ["angka", "pajak", "perjadin-data", "perjadin", "app"]
+URUT = ["angka", "pajak", "perjadin-data", "perjadin", "pengadaan", "app"]
 V = {}
 for n in URUT:
     p = f"assets/js/{n}.js"
@@ -77,7 +82,7 @@ VERSI = sidik(json.dumps(V, sort_keys=True))
 
 LOGO = ('<svg viewBox="0 0 36 36" aria-hidden="true"><path d="M7 4h22v26l-3.7-2.4-3.6 2.4-3.7-2.4-3.6 2.4-3.7-2.4L7 30z" fill="#fff" stroke="#1D5948" stroke-width="2.2" stroke-linejoin="round"/>'
         '<path d="M11.5 11h13M11.5 16h13" stroke="#1D5948" stroke-width="2"/><path d="M11.5 21.5h8" stroke="#B4382B" stroke-width="2.4"/></svg>')
-NAV = [("", "Pajak belanja"), ("honorarium/", "Honorarium"), ("perjalanan-dinas/", "Perjalanan dinas"), ("pajak-makan-minum/", "Makan minum"), ("tarif-pajak-bendahara/", "Tarif")]
+NAV = [("", "Pajak belanja"), ("honorarium/", "Honorarium"), ("perjalanan-dinas/", "Perjalanan dinas"), ("kalkulator-hps/", "HPS"), ("pajak-makan-minum/", "Makan minum"), ("tarif-pajak-bendahara/", "Tarif")]
 JENIS = [("barang", "Pembelian barang"), ("jasa", "Jasa"), ("sewa-alat", "Sewa kendaraan atau alat"), ("sewa-bangunan", "Sewa tanah atau bangunan"),
          ("makan-resto", "Makan minum dari rumah makan"), ("katering", "Jasa katering"), ("konstruksi", "Jasa konstruksi")]
 KONSTRUKSI = [("kecil", "Pekerjaan konstruksi, SBU kualifikasi kecil atau SKK perseorangan", "1,75%"), ("menengah", "Pekerjaan konstruksi, SBU kualifikasi menengah, besar, atau spesialis", "2,65%"),
@@ -381,6 +386,8 @@ def h_beranda(akar):
 <tr><td>Jasa konstruksi</td><td>PPh 4(2) final 1,75% sampai 6%</td><td>Ya</td></tr>
 </tbody></table></div>
 <p>Penyedia tanpa NPWP dikenai tarif PPh 22 dan PPh 23 100% lebih tinggi, serta PPh 21 20% lebih tinggi. Penyedia yang menyerahkan surat keterangan PPh final UMKM dipotong 0,5% sebagai pengganti PPh 22, 23, atau 21. Rincian lengkap ada di <a href="{akar}tarif-pajak-bendahara/">daftar tarif pajak bendahara</a>.</p></section>
+<section><h2>Sebelum belanja: HPS dan metode pengadaan</h2>
+<p>Menyusun harga perkiraan sendiri? <a href="{akar}kalkulator-hps/">Kalkulator HPS</a> menghitung harga acuan dari beberapa sumber harga, keuntungan, dan PPN, lalu menyarankan metode pemilihan dan bentuk kontrak menurut Perpres 46/2025. Batas nilainya ada di <a href="{akar}metode-pengadaan/">halaman metode pengadaan</a>.</p></section>
 <section><h2>Biaya perjalanan dinas</h2>
 <p>Menyiapkan SPJ perjalanan dinas? <a href="{akar}perjalanan-dinas/">Kalkulator perjalanan dinas</a> menghitung uang harian, penginapan, representasi, dan taksi menurut SHSR untuk pemerintah daerah dan SBM 2027 untuk kementerian/lembaga, lalu mencetak rincian biaya dan daftar pengeluaran riil.</p></section>
 <section><h2>Contoh perhitungan</h2>
@@ -526,8 +533,145 @@ def h_tarif(akar):
             "jenis": "artikel", "alat": kepala_artikel("Daftar tarif pajak bendahara", "Ringkasan tarif yang berlaku pada 2026, dengan batas, pengecualian, dan kode akun pajaknya."), "isi": isi}
 
 
+def pilihan_pbj(nama, pilih="barang"):
+    return "".join(f'<label><input type="radio" name="{nama}" value="{i}"{" checked" if i == pilih else ""}><span>{n}</span></label>' for i, n in [("barang", "Barang"), ("konstruksi", "Pekerjaan konstruksi"), ("konsultansi", "Jasa konsultansi"), ("lainnya", "Jasa lainnya")])
+
+
+TABEL_BATAS = """<div class="tabel-wadah"><table><thead><tr><th>Jenis pengadaan</th><th class="angka">Pengadaan langsung</th><th>Di atasnya</th></tr></thead><tbody>
+<tr><td>Barang</td><td class="angka">sampai Rp200.000.000</td><td>Tender atau tender cepat</td></tr>
+<tr><td>Jasa lainnya</td><td class="angka">sampai Rp200.000.000</td><td>Tender atau tender cepat</td></tr>
+<tr><td>Pekerjaan konstruksi</td><td class="angka">sampai Rp400.000.000</td><td>Tender atau tender cepat</td></tr>
+<tr><td>Jasa konsultansi</td><td class="angka">sampai Rp100.000.000</td><td>Seleksi</td></tr></tbody></table></div>"""
+TABEL_KONTRAK = """<div class="tabel-wadah"><table><thead><tr><th>Bentuk kontrak</th><th>Dipakai untuk</th></tr></thead><tbody>
+<tr><td>Bukti pembelian/pembayaran</td><td>Barang dan jasa lainnya sampai Rp10 juta</td></tr>
+<tr><td>Kuitansi</td><td>Barang dan jasa lainnya sampai Rp50 juta</td></tr>
+<tr><td>Surat perintah kerja (SPK)</td><td>Barang dan jasa lainnya di atas Rp50 juta sampai Rp200 juta; pekerjaan konstruksi sampai Rp400 juta; jasa konsultansi sampai Rp100 juta</td></tr>
+<tr><td>Surat perjanjian</td><td>Barang dan jasa lainnya di atas Rp200 juta; pekerjaan konstruksi di atas Rp400 juta; jasa konsultansi di atas Rp100 juta</td></tr>
+<tr><td>Surat pesanan</td><td>Pembelian melalui e-purchasing</td></tr></tbody></table></div>"""
+
+
+def h_hps(akar):
+    opsi = lambda daftar, pilih: "".join(f'<option value="{v}"{" selected" if v == pilih else ""}>{n}</option>' for v, n in daftar)
+    metode = opsi([("rata", "Rata-rata"), ("median", "Nilai tengah (median)"), ("terendah", "Terendah"), ("tertinggi", "Tertinggi")], "rata")
+    ppn = opsi([("efektif", "PPN 12% x DPP 11/12 (efektif 11%)"), ("penuh", "PPN 12% penuh (barang mewah)"), ("tanpa", "Tanpa PPN")], "efektif")
+    bulat = opsi([("ribu", "Ke bawah, ke ribuan"), ("ratus", "Ke bawah, ke ratusan"), ("tanpa", "Tanpa pembulatan")], "ribu")
+    alat = f"""
+<section class="alat alat-hps" data-alat="hps" aria-labelledby="judul">
+  <div class="alat-kepala"><h1 id="judul">Kalkulator HPS pengadaan barang/jasa</h1><p class="lede">Masukkan harga dari beberapa sumber untuk tiap item. Kami hitung harga acuan, keuntungan, PPN, dan total HPS, lalu sarankan metode pemilihan dan bentuk kontrak menurut Perpres 46/2025.</p></div>
+  <form class="isian" autocomplete="off" onsubmit="return false">
+    <div class="dua-medan">
+      <div class="medan"><label for="h-paket">Nama paket</label><input id="h-paket" type="text" maxlength="160" placeholder="Contoh: Belanja alat tulis kantor"></div>
+      <div class="medan"><label for="h-tahun">Tahun anggaran</label><input id="h-tahun" type="text" inputmode="numeric" maxlength="4"></div>
+    </div>
+    <fieldset class="medan"><legend>Jenis pengadaan</legend><div class="pilihan-jenis">{pilihan_pbj("h-jenis")}</div></fieldset>
+    <div class="dua-medan">
+      <div class="medan"><label for="h-pagu">Pagu anggaran (opsional)</label><input id="h-pagu" type="text" inputmode="decimal" placeholder="Contoh: 25.000.000"></div>
+      <div class="medan"><label for="h-metode">Harga acuan tiap item</label><select id="h-metode">{metode}</select></div>
+    </div>
+    <label class="centang"><input type="checkbox" id="h-katalog"> Barang/jasa ini sudah tersedia di katalog elektronik</label>
+    <fieldset class="medan"><legend>Harga dari sumber</legend><div class="segmen"><label><input type="radio" name="h-termasuk" value="ya" checked><span>Sudah termasuk PPN</span></label><label><input type="radio" name="h-termasuk" value="tidak"><span>Belum termasuk PPN</span></label></div>
+      <p class="bantu">Harga toko dan toko daring umumnya sudah termasuk PPN. Kami keluarkan PPN-nya dulu, lalu PPN dihitung sekali di akhir.</p></fieldset>
+    <div class="dua-medan">
+      <div class="medan"><label for="h-untung">Keuntungan dan biaya tidak langsung (%)</label><input id="h-untung" type="text" inputmode="decimal" value="0" aria-describedby="h-untung-b"><p class="bantu" id="h-untung-b">Isi bila harga sumber belum memuatnya, misalnya harga pabrik atau analisa harga satuan.</p></div>
+      <div class="medan"><label for="h-ppn">PPN</label><select id="h-ppn">{ppn}</select></div>
+      <div class="medan"><label for="h-bulat">Pembulatan HPS</label><select id="h-bulat">{bulat}</select></div>
+    </div>
+    <details class="lipat"><summary>Ubah nama sumber harga</summary><div class="dua-medan">
+      <div class="medan"><label for="h-l0">Sumber 1</label><input id="h-l0" data-label="0" type="text" maxlength="40"></div>
+      <div class="medan"><label for="h-l1">Sumber 2</label><input id="h-l1" data-label="1" type="text" maxlength="40"></div>
+      <div class="medan"><label for="h-l2">Sumber 3</label><input id="h-l2" data-label="2" type="text" maxlength="40"></div></div></details>
+    <fieldset class="medan"><legend>Item</legend><div class="hps-daftar"></div>
+      <div class="tombol-baris"><button type="button" class="tombol hps-tambah">Tambah item</button><button type="button" class="tombol tombol-teks hps-contoh">Isi contoh</button><button type="button" class="tombol tombol-teks hps-kosong">Kosongkan semua item</button></div></fieldset>
+    <details class="lipat"><summary>Data penetapan untuk dicetak (opsional)</summary><div class="dua-medan">
+      <div class="medan"><label for="h-kota">Kota</label><input id="h-kota" data-ttd="kota" type="text" placeholder="Contoh: Tanjung"></div>
+      <div class="medan"><label for="h-tgl">Tanggal</label><input id="h-tgl" data-ttd="tgl" type="date"></div>
+      <div class="medan"><label for="h-ppk">Nama PPK</label><input id="h-ppk" data-ttd="ppk" type="text"></div>
+      <div class="medan"><label for="h-nip">NIP PPK</label><input id="h-nip" data-ttd="nip" type="text" inputmode="numeric"></div></div></details>
+  </form>
+  <div class="struk-wadah">
+    <div class="struk-baki"><div class="struk-bayang"><div class="struk" aria-live="polite"></div></div></div>
+    <div class="tombol-baris"><button type="button" class="tombol tombol-utama hps-cetak">Cetak rincian HPS</button><button type="button" class="tombol hps-csv">Unduh CSV</button><button type="button" class="tombol hps-salin">Salin rincian</button></div>
+    <p class="bantu">Rincian tersimpan di peramban perangkat ini saja. Setelah kontrak dibayar, <a href="{akar}">hitung pajaknya di kalkulator pajak belanja</a>.</p>
+  </div>
+  <div class="lembar-cetak" aria-hidden="true"></div>
+</section>"""
+    isi = f"""
+{DUKUNG}
+<section><h2>Apa itu HPS</h2>
+<p>Harga perkiraan sendiri (HPS) adalah perkiraan harga barang/jasa yang ditetapkan Pejabat Pembuat Komitmen (PPK), sudah memperhitungkan biaya tidak langsung, keuntungan, dan PPN. HPS dihitung secara keahlian dengan data yang dapat dipertanggungjawabkan.</p>
+<ul><li>Nilai total HPS tidak rahasia, tetapi rinciannya bersifat rahasia.</li>
+<li>HPS dipakai untuk menilai kewajaran harga penawaran, sebagai batas tertinggi penawaran yang sah, dan untuk menetapkan besaran jaminan.</li>
+<li>HPS bukan dasar perhitungan kerugian negara.</li>
+<li>HPS tidak diwajibkan untuk pengadaan sampai Rp10 juta dan e-purchasing sampai Rp100 juta.</li></ul></section>
+<section><h2>Cara kalkulator menghitung</h2>
+<ol><li>Harga acuan tiap item diambil dari harga sumber: rata-rata, nilai tengah, terendah, atau tertinggi sesuai pilihan.</li>
+<li>Bila harga sumber sudah termasuk PPN, PPN-nya dikeluarkan dulu (dibagi 1,11 untuk PPN efektif 11%).</li>
+<li>Harga acuan dikali volume menjadi harga dasar, lalu ditambah keuntungan dan biaya tidak langsung bila diisi.</li>
+<li>PPN dihitung sekali dari jumlah sebelum PPN. Hasilnya dibulatkan ke bawah sesuai pilihan.</li></ol>
+<p>Data harga bisa diambil dari survei harga pasar setempat, katalog elektronik atau toko daring, kontrak sejenis sebelumnya yang disesuaikan, standar harga satuan pemerintah daerah, atau informasi dari pabrikan dan distributor. Simpan bukti setiap sumber harga bersama rincian HPS.</p></section>
+<section><h2>Contoh perhitungan</h2>
+<p>Kertas HVS A4 sebanyak 50 rim dengan harga tiga toko Rp62.000, Rp64.500, dan Rp59.900 (sudah termasuk PPN):</p>
+<ul><li>Rata-rata: Rp62.133,33. Tanpa PPN: Rp62.133,33 / 1,11 = Rp55.975,98</li><li>Harga dasar: 50 x Rp55.975,98 = Rp2.798.799</li>
+<li>PPN 12% x 11/12: Rp307.867,89</li><li>Jumlah: Rp3.106.666,89, dibulatkan ke bawah menjadi HPS Rp3.106.000</li></ul></section>
+<section><h2>Batas nilai metode pemilihan</h2>{TABEL_BATAS}
+<p>Bila barang/jasa sudah tersedia di katalog elektronik, e-purchasing wajib dipakai. Rincian metode dan bentuk kontrak ada di <a href="{akar}metode-pengadaan/">halaman metode pengadaan</a>.</p></section>
+<section><h2>Pertanyaan umum</h2>{faq([
+        ("Apakah PPh dimasukkan ke dalam HPS?", "Tidak. HPS memuat PPN, sedangkan PPh dipotong atau dipungut bendahara saat pembayaran dari nilai kontrak. Hitung PPh-nya di kalkulator pajak belanja."),
+        ("Berapa keuntungan yang wajar?", "Perpres tidak menetapkan angka tunggal. Harga toko umumnya sudah memuat keuntungan penjual, jadi kolom keuntungan biasanya dibiarkan 0%. Untuk pekerjaan konstruksi, harga satuan disusun dengan analisa harga satuan pekerjaan menurut pedoman Kementerian PU."),
+        ("Bagaimana bila HPS melebihi pagu?", "Kontrak tidak dapat melebihi pagu anggaran. Kurangi volume atau sesuaikan spesifikasi, atau tinjau kembali anggarannya sebelum pemilihan penyedia."),
+        ("Bolehkah memakai satu sumber harga saja?", "Boleh bila memang hanya ada satu sumber, tetapi pembanding dari beberapa sumber membuat HPS lebih mudah dipertanggungjawabkan. Kalkulator menandai item dengan selisih harga antarsumber lebih dari 30%.")])}
+{sumber("perpres46", "perpres46teks", "perpres16", "pmk131", "pupr8")}</section>"""
+    return {"slug": "kalkulator-hps/", "judul": "Kalkulator HPS Pengadaan Barang/Jasa 2026: Harga Acuan, PPN, Metode | Bendaharaku",
+            "desk": "Hitung harga perkiraan sendiri (HPS) dari beberapa sumber harga, keuntungan, dan PPN 12% x 11/12, lalu lihat metode pemilihan dan bentuk kontraknya menurut Perpres 46/2025. Cetak rinciannya.",
+            "jenis": "alat", "alat": alat, "isi": isi}
+
+
+def h_metode(akar):
+    alat = f"""
+<section class="alat alat-metode" data-alat="metode" aria-labelledby="judul">
+  <div class="alat-kepala"><h1 id="judul">Batas pengadaan langsung dan metode pemilihan</h1><p class="lede">Pilih jenis pengadaan dan isi nilai paketnya. Kami sarankan metode pemilihan, bentuk kontrak, dan pelaksananya menurut Perpres 16/2018 sebagaimana diubah terakhir dengan Perpres 46/2025.</p></div>
+  <form class="isian" autocomplete="off" onsubmit="return false">
+    <fieldset class="medan"><legend>Jenis pengadaan</legend><div class="pilihan-jenis">{pilihan_pbj("m-jenis")}</div></fieldset>
+    <div class="medan"><label for="m-nilai">Nilai paket (HPS atau pagu, termasuk PPN)</label><input id="m-nilai" type="text" inputmode="decimal" placeholder="Contoh: 150.000.000"></div>
+    <label class="centang"><input type="checkbox" id="m-katalog"> Sudah tersedia di katalog elektronik</label>
+    <label class="centang"><input type="checkbox" id="m-tertentu"> Termasuk keadaan tertentu yang membolehkan penunjukan langsung</label>
+    <label class="centang" data-cepat><input type="checkbox" id="m-cepat"> Spesifikasi dan volume sudah rinci, dan pelaku usaha sudah terkualifikasi di sistem informasi kinerja penyedia</label>
+  </form>
+  <div class="struk-wadah">
+    <div class="struk-baki"><div class="struk-bayang"><div class="struk" aria-live="polite"></div></div></div>
+    <div class="tombol-baris"><a class="tombol tombol-utama" href="{akar}kalkulator-hps/">Susun HPS-nya</a></div>
+  </div>
+</section>"""
+    isi = f"""
+{DUKUNG}
+<section><h2>Batas nilai pengadaan langsung</h2>{TABEL_BATAS}
+<p>Perpres 46/2025 menaikkan batas pengadaan langsung pekerjaan konstruksi menjadi Rp400 juta. Batas untuk barang dan jasa lainnya tetap Rp200 juta, dan jasa konsultansi tetap Rp100 juta.</p>
+<p>Pengadaan langsung di atas Rp50 juta, penunjukan langsung, tender cepat, dan tender wajib memakai aplikasi sistem pengadaan elektronik yang memiliki fitur transaksi. Untuk jasa konsultansi, pengadaan langsung, penunjukan langsung, dan seleksi juga wajib memakai aplikasi tersebut.</p></section>
+<section><h2>Metode pemilihan penyedia</h2>
+<ul><li><b>E-purchasing</b> untuk barang/jasa yang sudah tercantum di katalog elektronik. Wajib dipakai bila kebutuhan tersedia di katalog, kecuali tidak terpenuhi dari segi volume, spesifikasi, waktu, lokasi, atau layanan, atau ada metode lain yang lebih efisien atau efektif menurut kajian PPK.</li>
+<li><b>Pengadaan langsung</b> untuk nilai sampai batas di atas.</li>
+<li><b>Penunjukan langsung</b> hanya dalam keadaan tertentu, termasuk pelaksanaan program prioritas pemerintah, bantuan pemerintah, dan/atau bantuan Presiden berdasarkan arahan Presiden.</li>
+<li><b>Tender cepat</b> bila spesifikasi dan volume sudah rinci dan pelaku usaha sudah terkualifikasi di sistem informasi kinerja penyedia.</li>
+<li><b>Tender</b> bila metode lain tidak dapat dipakai. Untuk jasa konsultansi, metode di atas batas pengadaan langsung adalah <b>seleksi</b>.</li></ul>
+<p>Pengadaan langsung dilaksanakan Pejabat Pengadaan, sedangkan tender, seleksi, dan penunjukan langsung dilaksanakan Pokja Pemilihan pada UKPBJ. E-purchasing dilakukan oleh PPK atau Pejabat Pengadaan.</p></section>
+<section><h2>Bentuk kontrak</h2>{TABEL_KONTRAK}</section>
+<section><h2>Yang perlu diingat</h2>
+<ul><li>Dilarang memecah pengadaan menjadi beberapa paket dengan maksud menghindari tender atau seleksi.</li>
+<li>Paket barang, pekerjaan konstruksi, dan jasa lainnya dengan pagu sampai Rp15 miliar dicadangkan untuk usaha mikro, usaha kecil, dan koperasi, kecuali menuntut kemampuan teknis yang tidak dapat mereka penuhi.</li>
+<li>Nilai total HPS tidak rahasia, sedangkan rinciannya rahasia. Susun dengan <a href="{akar}kalkulator-hps/">kalkulator HPS</a>.</li></ul></section>
+<section><h2>Pertanyaan umum</h2>{faq([
+        ("Nilai yang dibandingkan dengan batas itu termasuk PPN?", "Pakai nilai paket yang sama dengan HPS atau pagu, yaitu sudah termasuk PPN. Bila ragu, ikuti petunjuk UKPBJ di instansi Anda."),
+        ("Apakah aturan ini berlaku untuk pemerintah daerah?", "Ya. Perpres pengadaan berlaku untuk kementerian, lembaga, dan perangkat daerah yang memakai APBN atau APBD. Kepala daerah dapat menerbitkan ketentuan teknis yang tidak bertentangan."),
+        ("Bagaimana dengan swakelola?", "Swakelola adalah cara pengadaan yang dikerjakan sendiri oleh instansi, instansi lain, organisasi kemasyarakatan, atau kelompok masyarakat. Kalkulator ini hanya membahas pengadaan melalui penyedia."),
+        ("Apakah halaman ini resmi?", "Tidak. Ini ringkasan untuk membantu perencanaan. Keputusan metode tetap menjadi kewenangan PA/KPA, PPK, dan UKPBJ sesuai ketentuan yang berlaku.")])}
+{sumber("perpres46", "perpres46teks", "djpbpl", "perpres16")}</section>"""
+    return {"slug": "metode-pengadaan/", "judul": "Batas Pengadaan Langsung 2026 dan Metode Pemilihan Penyedia (Perpres 46/2025) | Bendaharaku",
+            "desk": "Batas nilai pengadaan langsung barang, jasa lainnya, konstruksi, dan konsultansi menurut Perpres 46/2025, bentuk kontrak per nilai, dan pengecek metode pemilihan penyedia.",
+            "jenis": "alat", "alat": alat, "isi": isi}
+
+
 def h_tentang(akar):
-    isi = f"""<section><p>Bendaharaku membantu bendahara pengeluaran, PPTK, dan penyedia menghitung PPN dan PPh atas belanja instansi pemerintah, PPh 21 honorarium, dan biaya perjalanan dinas, lalu menyusun rekap dan formulirnya untuk SPJ.</p>
+    isi = f"""<section><p>Bendaharaku membantu bendahara pengeluaran, PPTK, dan penyedia menghitung PPN dan PPh atas belanja instansi pemerintah, PPh 21 honorarium, dan biaya perjalanan dinas, lalu menyusun rekap dan formulirnya untuk SPJ. Untuk tahap persiapan pengadaan, tersedia kalkulator HPS dan ringkasan metode pemilihan penyedia.</p>
 <p>Tarif mengikuti peraturan yang dicantumkan di setiap halaman dan diperbarui bila aturan berubah. Hasilnya alat bantu hitung; perlakuan pajak transaksi tertentu bisa berbeda, jadi tetap ikuti ketentuan dan arahan kantor pajak setempat.</p>
 <p>Bendaharaku bukan situs resmi Direktorat Jenderal Pajak atau instansi pemerintah mana pun. Gratis dan tanpa iklan. Bila bermanfaat, Anda bisa <a href="{SAWERIA}" target="_blank" rel="noopener">mendukung lewat Saweria</a>. Huruf Red Hat dipakai dengan lisensi SIL Open Font License.</p></section>"""
     return {"slug": "tentang/", "judul": "Tentang Bendaharaku", "desk": "Bendaharaku adalah kalkulator pajak bendahara instansi pemerintah yang gratis.",
@@ -536,7 +680,7 @@ def h_tentang(akar):
 
 def h_privasi(akar):
     isi = """<section><ul>
-<li>Semua hitungan berjalan di perangkat Anda. Nilai transaksi, nama penerima, dan rekap tidak dikirim ke server.</li>
+<li>Semua hitungan berjalan di perangkat Anda. Nilai transaksi, nama penerima, rincian HPS, dan rekap tidak dikirim ke server.</li>
 <li>Rekap dan daftar penerima disimpan di penyimpanan peramban perangkat Anda agar tidak hilang saat halaman dibuka lagi. Tombol Kosongkan atau penghapusan data situs di peramban akan menghapusnya.</li>
 <li>Situs ini dihosting di GitHub Pages, yang dapat mencatat alamat IP pengunjung untuk keamanan layanannya.</li>
 <li>Untuk mengetahui jumlah pengunjung dan fitur yang paling sering dipakai, situs ini mencatat statistik anonim lewat GoatCounter tanpa cookie: alamat halaman, situs perujuk, jenis peramban, lebar layar, dan perkiraan negara (alamat IP tidak disimpan). Isian, berkas, dan hasil tidak ikut dikirim.</li>
@@ -545,13 +689,13 @@ def h_privasi(akar):
             "jenis": "artikel", "alat": kepala_artikel("Privasi", "Ringkas: data Anda tetap di perangkat Anda."), "isi": isi}
 
 
-HALAMAN = [h_beranda, h_honor, h_perjadin, h_uang_harian, h_penginapan, h_taksi, h_makmin, h_konstruksi, h_ppn, h_tarif, h_tentang, h_privasi] + [buat_h_prov(i) for i in range(NPROV)]
+HALAMAN = [h_beranda, h_honor, h_perjadin, h_uang_harian, h_penginapan, h_taksi, h_hps, h_metode, h_makmin, h_konstruksi, h_ppn, h_tarif, h_tentang, h_privasi] + [buat_h_prov(i) for i in range(NPROV)]
 
 
 def kaki(akar):
     alat = "".join(f'<li><a href="{akar}{s}">{n}</a></li>' for s, n in [("", "Kalkulator pajak belanja"), ("honorarium/", "PPh 21 honorarium"), ("pajak-makan-minum/", "Pajak makan minum"),
                                                                         ("pajak-jasa-konstruksi/", "Pajak jasa konstruksi"), ("ppn-bendahara/", "Hitung PPN 12% DPP 11/12"), ("tarif-pajak-bendahara/", "Daftar tarif pajak bendahara"),
-                                                                        ("perjalanan-dinas/", "Biaya perjalanan dinas"), ("uang-harian-perjalanan-dinas/", "Uang harian perjalanan dinas"), ("biaya-penginapan-perjalanan-dinas/", "Penginapan perjalanan dinas"), ("taksi-perjalanan-dinas/", "Taksi perjalanan dinas")])
+                                                                        ("perjalanan-dinas/", "Biaya perjalanan dinas"), ("kalkulator-hps/", "Kalkulator HPS pengadaan"), ("metode-pengadaan/", "Batas pengadaan langsung dan metode pemilihan"), ("uang-harian-perjalanan-dinas/", "Uang harian perjalanan dinas"), ("biaya-penginapan-perjalanan-dinas/", "Penginapan perjalanan dinas"), ("taksi-perjalanan-dinas/", "Taksi perjalanan dinas")])
     info = "".join(f'<li><a href="{akar}{s}">{n}</a></li>' for s, n in [("tentang/", "Tentang"), ("privasi/", "Privasi")])
     sdr = "".join(f'<li><a href="{u}" target="_blank" rel="noopener">{n}: {d[0].lower() + d[1:]}</a></li>' for u, n, d in SAUDARA)
     return f"""

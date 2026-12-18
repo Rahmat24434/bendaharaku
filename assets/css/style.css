@@ -185,6 +185,25 @@ tr.sub td { background: var(--hijau-muda); font-weight: 700; }
 td small { color: var(--redup); }
 .tabel-lebar th, .tabel-lebar td { font-size: .9rem; }
 
+/* HPS dan metode pengadaan */
+.hps-daftar { display: grid; gap: 10px; margin-bottom: 10px; }
+.hps-item { display: grid; grid-template-columns: repeat(auto-fit, minmax(128px, 1fr)); gap: 10px 12px; padding: 12px 14px 14px; border: 1.5px solid var(--garis); border-left: 5px solid var(--hijau); border-radius: 10px; }
+.hps-item .lebar { grid-column: 1 / -1; }
+.hps-item .medan { font-weight: 700; font-size: .9rem; }
+.hps-item input { min-height: 42px; padding: 7px 9px; font-weight: 400; }
+.hps-acuan { margin: 0; font-size: .92rem; color: var(--teks); }
+.hps-acuan b { font-family: var(--mono); font-weight: 500; }
+.hps-peringatan { display: block; color: var(--merah); font-size: .86rem; margin-top: 2px; }
+.struk dl.metode-dl { grid-template-columns: minmax(0, 1fr); gap: 0; }
+.struk .metode-dl dt { color: var(--redup); font-size: .85rem; white-space: normal; }
+.struk .metode-dl dd.huruf { font-family: var(--badan); font-weight: 700; white-space: normal; text-align: left; margin-bottom: 8px; }
+.alat-hps .struk dt { white-space: normal; }
+.struk .bayar b.huruf-besar { font: 800 clamp(1.2rem, 1rem + 1vw, 1.55rem) var(--judul); text-align: right; }
+.metode-alasan { font-size: .92rem; margin: 10px 0 0; }
+.hps-lewat { color: var(--merah); font-weight: 700; font-size: .92rem; margin: 10px 0 0; }
+.hps-aman { color: var(--hijau-tua); font-size: .92rem; margin: 10px 0 0; }
+.alat-hps .struk h3 { margin-top: 18px; }
+
 @media (max-width: 880px) {
   .alat { grid-template-columns: minmax(0, 1fr); padding-top: 28px; }
   .struk-wadah { position: static; }
@@ -208,6 +227,10 @@ td small { color: var(--redup); }
   body.cetak-perjadin main > *:not(.alat) { display: none !important; }
   body.cetak-perjadin .alat > *:not(.lembar-cetak) { display: none !important; }
   body.cetak-perjadin .lembar-cetak { display: block !important; }
+  body.cetak-hps main > *:not(.alat) { display: none !important; }
+  body.cetak-hps .alat > *:not(.lembar-cetak) { display: none !important; }
+  body.cetak-hps .lembar-cetak { display: block !important; }
+  body.cetak-hps .alat { page: lanskap; }
   .lembar-cetak .lembar { break-after: page; }
   .lembar-cetak .lembar:last-child { break-after: auto; }
   .lembar-cetak h2 { font-size: 11.5pt; text-align: center; margin: 18px 0 6px; letter-spacing: 0; }
