@@ -1,6 +1,6 @@
 # Bendaharaku
 
-https://rahmat24434.github.io/bendaharaku/
+https://urusanku.id/bendaharaku/
 
 Kalkulator pajak bendahara instansi pemerintah: PPN 12% dengan DPP nilai lain 11/12, PPh 22, PPh 23, PPh 21 bukan pegawai dan honorarium, PPh final sewa tanah dan bangunan, jasa konstruksi, serta UMKM. Ada rekap pajak untuk SPJ dan daftar penerimaan honorarium siap cetak.
 

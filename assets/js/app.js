@@ -11,7 +11,7 @@ const esc = (s) => String(s == null ? '' : s).replace(/[&<>"]/g, (c) => ({ '&': 
 const simpan = (k, v) => { try { localStorage.setItem('bendaharaku:' + k, JSON.stringify(v)); } catch (e) { /* penyimpanan tidak tersedia */ } };
 const ambil = (k, d) => { try { const v = JSON.parse(localStorage.getItem('bendaharaku:' + k)); return v == null ? d : v; } catch (e) { return d; } };
 const rp = (n) => rupiah(n);
-const SURATKU = 'https://rahmat24434.github.io/suratku/';
+const SURATKU = 'https://urusanku.id/suratku/';
 const NAMA_PAJAK = { ppn: 'PPN', pph21: 'PPh 21', pph22: 'PPh 22', pph23: 'PPh 23', final: 'PPh final' };
 
 function tampilDukung() { const d = $('.dukung'); if (d) d.hidden = false; }
@@ -468,4 +468,4 @@ const ALAT = { belanja: alatBelanja, honor: alatHonor, ppn: alatPPN, perjadin: a
 $$('[data-alat]').forEach((a) => { const f = ALAT[a.dataset.alat]; if (f) f(a); });
 
 // Statistik kunjungan anonim (GoatCounter, tanpa cookie, tanpa isian). Kodenya: /alatku/assets/stat.js
-;(function () { try { if (location.hostname === 'rahmat24434.github.io' && !window.__rStatMuat) { window.__rStatMuat = 1; var s = document.createElement('script'); s.src = '/alatku/assets/stat.js?v=1'; s.async = true; (document.head || document.documentElement).appendChild(s); } } catch (e) { /* abaikan */ } })();
+;(function () { try { if (location.hostname === 'urusanku.id' && !window.__rStatMuat) { window.__rStatMuat = 1; var s = document.createElement('script'); s.src = '/alatku/assets/stat.js?v=1'; s.async = true; (document.head || document.documentElement).appendChild(s); } } catch (e) { /* abaikan */ } })();

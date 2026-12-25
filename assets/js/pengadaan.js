@@ -286,7 +286,7 @@ export function alatHPS(akar) {
     L.push('', `Harga dasar: ${rupiah(r.dasar)}`);
     if (r.untung > 0) L.push(`Keuntungan dan biaya tidak langsung ${persen(r.untung)}: ${rupiah(r.nilaiUntung)}`);
     if (r.tarif > 0) L.push(`PPN: ${rupiah(r.ppn)}`);
-    L.push(`HPS: ${rupiah(r.hps)} (${terbilangRupiah(r.hps)})`, '', `Metode: ${s.metode}; kontrak: ${s.kontrak}`, 'Dihitung dengan Bendaharaku (rahmat24434.github.io/bendaharaku), bukan aplikasi resmi.');
+    L.push(`HPS: ${rupiah(r.hps)} (${terbilangRupiah(r.hps)})`, '', `Metode: ${s.metode}; kontrak: ${s.kontrak}`, 'Dihitung dengan Bendaharaku (urusanku.id/bendaharaku), bukan aplikasi resmi.');
     return L.join('\n');
   }
   $('.hps-salin', akar).addEventListener('click', (e) => salin(teks(), e.currentTarget));
@@ -317,7 +317,7 @@ export function alatHPS(akar) {
       <tr><th colspan="8">HARGA PERKIRAAN SENDIRI</th><th class="angka">${rupiah(r.hps)}</th></tr></tbody></table>
       <p><i>Terbilang: ${esc(terbilangRupiah(r.hps))}</i></p>
       <div class="ttd-bawah satu"><div><p>${esc(st.kota || '..................')}, ${st.tgl ? tanggal(st.tgl) : '..................'}</p><p>Pejabat Pembuat Komitmen,</p><p class="ruang"></p><p><b>${esc(st.ppk || '(..................................)')}</b></p><p>NIP ${esc(st.nip || '')}</p></div></div>
-      <p><small>Nilai total HPS tidak rahasia; rincian HPS bersifat rahasia. Disusun dengan Bendaharaku (rahmat24434.github.io/bendaharaku), bukan aplikasi resmi.</small></p>`;
+      <p><small>Nilai total HPS tidak rahasia; rincian HPS bersifat rahasia. Disusun dengan Bendaharaku (urusanku.id/bendaharaku), bukan aplikasi resmi.</small></p>`;
     cetakDengan('cetak-hps');
   });
 

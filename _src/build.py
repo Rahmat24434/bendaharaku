@@ -1,23 +1,23 @@
 #!/usr/bin/env python3
-"""Membangun situs statis Bendaharaku (GitHub Pages: rahmat24434.github.io/bendaharaku/).
+"""Membangun situs statis Bendaharaku (GitHub Pages: urusanku.id/bendaharaku/).
 Jalankan dari akar repo:  python3 _src/build.py
 """
 import hashlib, html, json, os, re, datetime
 
 AKAR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-SITUS = "https://rahmat24434.github.io/bendaharaku/"
+SITUS = "https://urusanku.id/bendaharaku/"
 SAWERIA = "https://saweria.co/raditsalju"
 HARI_INI = datetime.date.today().isoformat()
 SAUDARA = [
-    ("https://rahmat24434.github.io/suratku/", "Suratku", "Kuitansi, daftar hadir, KAK, dan RAB"),
-    ("https://rahmat24434.github.io/pangkatku/", "Pangkatku", "Angka kredit, SKP, dan latihan uji kompetensi"),
-    ("https://rahmat24434.github.io/hitungku/", "Hitungku", "Kalkulator gaji, PPh 21, dan THR"),
-    ("https://rahmat24434.github.io/alatku/", "Alatku", "Kompres PDF dan foto, ubah ukuran gambar"),
-    ("https://rahmat24434.github.io/siapcpns/", "SiapCPNS", "Latihan soal dan simulasi CAT"),
-    ("https://rahmat24434.github.io/pasfotoku/", "PasFotoku", "Ganti latar pas foto merah atau biru"),
-    ("https://rahmat24434.github.io/cvku/", "CVku", "Buat CV ATS dan surat lamaran"),
-    ("https://rahmat24434.github.io/psikotesku/", "Psikotesku", "Latihan psikotes Kraepelin dan Pauli"),
-    ("https://rahmat24434.github.io/tanahku/", "Tanahku", "Hitung luas tanah dan satuan daerah"),
+    ("https://urusanku.id/suratku/", "Suratku", "Kuitansi, daftar hadir, KAK, dan RAB"),
+    ("https://urusanku.id/pangkatku/", "Pangkatku", "Angka kredit, SKP, dan latihan uji kompetensi"),
+    ("https://urusanku.id/hitungku/", "Hitungku", "Kalkulator gaji, PPh 21, dan THR"),
+    ("https://urusanku.id/alatku/", "Alatku", "Kompres PDF dan foto, ubah ukuran gambar"),
+    ("https://urusanku.id/siapcpns/", "SiapCPNS", "Latihan soal dan simulasi CAT"),
+    ("https://urusanku.id/pasfotoku/", "PasFotoku", "Ganti latar pas foto merah atau biru"),
+    ("https://urusanku.id/cvku/", "CVku", "Buat CV ATS dan surat lamaran"),
+    ("https://urusanku.id/psikotesku/", "Psikotesku", "Latihan psikotes Kraepelin dan Pauli"),
+    ("https://urusanku.id/tanahku/", "Tanahku", "Hitung luas tanah dan satuan daerah"),
 ]
 SUMBER = {
     "pmk131": ("DJP: PMK 131/2024, tarif PPN 12% dengan DPP nilai lain 11/12", "https://www.pajak.go.id/id/artikel/pmk-1312024-tarif-ppn-sebelas-dua-belas"),
@@ -131,7 +131,7 @@ def kalkulator(h1, lede, jenis="barang"):
   </form>
   <div class="struk-wadah">
     <div class="struk-baki"><div class="struk-bayang"><div class="struk" aria-live="polite"></div></div></div>
-    <div class="tombol-baris"><button type="button" class="tombol tombol-utama ke-rekap">Masukkan ke rekap</button><button type="button" class="tombol salin-rincian">Salin rincian</button><a class="tombol ke-kuitansi" href="https://rahmat24434.github.io/suratku/kuitansi/" target="_blank" rel="noopener">Buat kuitansi</a></div>
+    <div class="tombol-baris"><button type="button" class="tombol tombol-utama ke-rekap">Masukkan ke rekap</button><button type="button" class="tombol salin-rincian">Salin rincian</button><a class="tombol ke-kuitansi" href="https://urusanku.id/suratku/kuitansi/" target="_blank" rel="noopener">Buat kuitansi</a></div>
   </div>
 </section>
 <section class="rekap" data-rekap hidden aria-labelledby="judul-rekap">
@@ -277,7 +277,7 @@ def h_perjadin(akar):
 <ul><li>Uang harian DKI Jakarta: 3 x Rp530.000 = Rp1.590.000</li><li>Penginapan: 2 x Rp700.000 = Rp1.400.000 (batas SHSR Rp730.000)</li><li>Tiket: Rp3.205.000</li>
 <li>Taksi di kota asal: 2 x Rp180.000 = Rp360.000; di Jakarta: 2 x Rp256.000 = Rp512.000</li><li>Jumlah: Rp7.067.000</li></ul>
 <p>Tiket, penginapan, dan taksi dibayar sesuai bukti. Bila bukti taksi tidak ada, buat daftar pengeluaran riil.</p>
-<p>Menyusun anggaran kegiatan yang memuat perjalanan dinas? Masukkan hasil hitungan ini ke <a href="https://rahmat24434.github.io/suratku/rencana-anggaran-biaya/" target="_blank" rel="noopener">rencana anggaran biaya (RAB)</a> dan <a href="https://rahmat24434.github.io/suratku/kerangka-acuan-kerja/" target="_blank" rel="noopener">KAK</a> di Suratku.</p></section>
+<p>Menyusun anggaran kegiatan yang memuat perjalanan dinas? Masukkan hasil hitungan ini ke <a href="https://urusanku.id/suratku/rencana-anggaran-biaya/" target="_blank" rel="noopener">rencana anggaran biaya (RAB)</a> dan <a href="https://urusanku.id/suratku/kerangka-acuan-kerja/" target="_blank" rel="noopener">KAK</a> di Suratku.</p></section>
 <section><h2>Pertanyaan umum</h2>{faq([
         ("Bagaimana menghitung jumlah hari?", "Jumlah hari dihitung dari tanggal berangkat sampai tanggal kembali, keduanya ikut dihitung. Perjalanan 11 sampai 13 Januari berarti 3 hari dan 2 malam menginap."),
         ("Apakah uang harian luar kota dan dalam kota bisa dibayar bersamaan?", "Tidak untuk hari yang sama. Pilih jenis perjalanan sesuai surat tugas: luar kota untuk perjalanan yang melewati batas kota, dalam kota untuk perjalanan di dalam kota yang lebih dari 8 jam."),
@@ -430,7 +430,7 @@ def h_honor(akar):
 <tr><td>Peserta kegiatan non-ASN</td><td>Tarif Pasal 17 x bruto</td></tr>
 </tbody></table></div>
 <p>Tarif Pasal 17 berlapis: 5% sampai Rp60 juta, 15% sampai Rp250 juta, 25% sampai Rp500 juta, 30% sampai Rp5 miliar, dan 35% di atasnya. Untuk honor Rp1.000.000 kepada narasumber non-ASN, PPh 21-nya 5% x Rp500.000 = Rp25.000. Penerima tanpa NPWP dikenai tarif 20% lebih tinggi; NIK yang sudah terdaftar berfungsi sebagai NPWP.</p>
-<p>Untuk SPJ honorarium, <a href="https://rahmat24434.github.io/suratku/daftar-hadir/" target="_blank" rel="noopener">daftar hadir</a> sebagai bukti kehadiran dan <a href="https://rahmat24434.github.io/suratku/kuitansi/" target="_blank" rel="noopener">kuitansi</a> bisa dibuat di Suratku.</p></section>
+<p>Untuk SPJ honorarium, <a href="https://urusanku.id/suratku/daftar-hadir/" target="_blank" rel="noopener">daftar hadir</a> sebagai bukti kehadiran dan <a href="https://urusanku.id/suratku/kuitansi/" target="_blank" rel="noopener">kuitansi</a> bisa dibuat di Suratku.</p></section>
 <section><h2>Pertanyaan umum</h2>{faq([
         ("Apakah honor PNS golongan II perlu bukti potong?", "Tarifnya 0%, sehingga tidak ada pajak yang disetor. Tetap catat dalam daftar penerimaan sebagai dokumen SPJ."),
         ("Bagaimana honor untuk PPPK?", "PP 80/2010 hanya mengatur PPh 21 final untuk PNS, TNI/Polri, pejabat negara, dan pensiunannya. Honor PPPK dipotong PPh 21 tidak final: digabung dengan gaji bulan yang sama lalu dihitung dengan tarif efektif bulanan. Koordinasikan dengan bendahara gaji."),
@@ -453,7 +453,7 @@ def h_makmin(akar):
 <ul><li>Nasi kotak dari rumah makan Rp3.000.000: PPh 22 1,5% = Rp45.000, dibayarkan Rp2.955.000.</li>
 <li>Katering rapat dari CV Rp3.000.000: PPh 23 2% = Rp60.000, dibayarkan Rp2.940.000.</li>
 <li>Katering rumahan (orang pribadi) Rp3.000.000: PPh 21 = 5% x 50% x Rp3.000.000 = Rp75.000, dibayarkan Rp2.925.000.</li></ul>
-<p>Untuk SPJ makan minum, Anda juga bisa membuat <a href="https://rahmat24434.github.io/suratku/daftar-hadir/" target="_blank" rel="noopener">daftar hadir</a> dan <a href="https://rahmat24434.github.io/suratku/kuitansi/" target="_blank" rel="noopener">kuitansi</a> di Suratku.</p>
+<p>Untuk SPJ makan minum, Anda juga bisa membuat <a href="https://urusanku.id/suratku/daftar-hadir/" target="_blank" rel="noopener">daftar hadir</a> dan <a href="https://urusanku.id/suratku/kuitansi/" target="_blank" rel="noopener">kuitansi</a> di Suratku.</p>
 {sumber("makmin", "pph22", "pmk168")}</section>"""
     return {"slug": "pajak-makan-minum/", "judul": "Pajak Belanja Makan Minum: Rumah Makan vs Katering (PPh 22, PPh 23) | Bendaharaku",
             "desk": "Hitung pajak belanja makan minum bendahara: PPh 22 untuk rumah makan, PPh 23 atau PPh 21 untuk katering, tanpa PPN karena objek pajak daerah.",
